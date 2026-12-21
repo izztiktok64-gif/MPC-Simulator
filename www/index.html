@@ -71,6 +71,19 @@ h1,h2,h3{font-family:var(--f-head);font-weight:600;margin:0;letter-spacing:.02em
 .badge{display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0 6px;border-radius:6px;background:color-mix(in srgb,var(--c) 18%,var(--panel));border:1px solid var(--c);color:var(--c);font-family:var(--f-head);font-weight:700;font-size:18px;letter-spacing:.04em}
 .badge.sm{min-width:30px;height:30px;font-size:13px;border-radius:5px}
 .badge,.hav{position:relative;overflow:hidden}
+.avt{display:inline-block;flex:none;vertical-align:middle;border-radius:9px;overflow:hidden;border:1px solid var(--line-2);background:var(--panel-2);line-height:0}
+.avt svg{width:100%;height:100%;display:block}
+.avt.xs{width:26px;height:26px;border-radius:7px}.avt.sm{width:34px;height:34px}.avt.md{width:52px;height:52px;border-radius:12px}.avt.lg{width:84px;height:84px;border-radius:14px}.avt.xl{width:150px;height:150px;border-radius:18px}
+.nm{display:flex;align-items:center;gap:9px}
+.avedit{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;align-items:start}
+.avprev{display:flex;flex-direction:column;align-items:center;gap:10px}
+.avrow{margin-bottom:12px}.avrow label{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin-bottom:6px}
+.avopts{display:flex;flex-wrap:wrap;gap:6px}
+.avch{font:inherit;font-size:13px;padding:6px 11px;border-radius:7px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--fg);cursor:pointer}
+.avch.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel-2))}
+.avsw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line-2);background:var(--c);cursor:pointer;padding:0}
+.avsw.on{border-color:var(--fg);box-shadow:0 0 0 2px var(--accent)}
+@media(max-width:560px){.avedit{grid-template-columns:1fr}}
 .aimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .hav .aimg{object-fit:cover}
 .hasimg{color:transparent!important;font-size:0!important}
@@ -675,7 +688,7 @@ var S=null;
 var ui={
   screen:'title',view:'home',sortKey:'ovr',sortDir:-1,
   hRole:'ALL',hq:'',hSort:'score',hDir:-1,
-  pick:null,seed:0,preview:null,coach:'',cp:{real:'',age:'30',country:'Indonesia'},bg:'ana',offers:null,cErr:'',sErr:'',ct:{name:'',tag:'',color:'#4aa8ff'},trTab:'fa',trRole:'ALL',trKey:'ovr',trDir:-1,trMsg:null,trArm:null,saveMsg:'',importMsg:null,resetArm:false,
+  pick:null,seed:0,preview:null,coach:'',av:null,avEdit:null,cp:{real:'',age:'30',country:'Indonesia'},bg:'ana',offers:null,cErr:'',sErr:'',ct:{name:'',tag:'',color:'#4aa8ff'},trTab:'fa',trRole:'ALL',trKey:'ovr',trDir:-1,trMsg:null,trArm:null,saveMsg:'',importMsg:null,resetArm:false,
   live:null, staffAdvice:null, dFilter:'ALL', dSearch:'', dTargetRole:'GOLD'
 };
 function lsGet(){try{return localStorage.getItem(LS);}catch(e){return null;}}
@@ -706,6 +719,90 @@ function newInbox(team){
 /* ───────── Render helpers ───────── */
 var $app=document.getElementById('app');
 var $modal=document.getElementById('modal');
+/* ───────── Avatar setengah badan tanpa wajah ───────── */
+var AV={
+  skin:['#f6d5b8','#e8b98f','#d49a6a','#b07848','#8a5a36','#5e3b22'],
+  hair:['#15110f','#3a2a1e','#6b4426','#a8742e','#d9b25c','#8d8d92','#c2412d','#3b6fd4'],
+  oc:['#4aa8ff','#ef5b5b','#3ecf8e','#f2b33d','#a78bfa','#f472b6','#e5e7eb','#1f2937'],
+  hs:['Botak','Cepak','Rapi','Samping','Mohawk','Panjang','Kuncir','Keriting','Hijab'],
+  gl:['Tanpa','Bulat','Kotak','Hitam'],
+  ac:['Tanpa','Headset','Topi','Beanie'],
+  bd:['Tanpa','Tipis','Jenggot'],
+  of:['Jersey','Hoodie','Kemeja','Jas']
+};
+var AV_ROWS=[['Warna kulit','sk','sw','skin'],['Jenis rambut','hs','ch','hs'],['Warna rambut','hc','sw','hair'],['Kacamata','gl','ch','gl'],['Aksesori','ac','ch','ac'],['Jenggot','bd','ch','bd'],['Pakaian','of','ch','of'],['Warna pakaian','oc','sw','oc']];
+function avHash(s){s=String(s);var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function avRng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+function avPickW(r,w){var x=r(),s=0;for(var i=0;i<w.length;i++){s+=w[i];if(x<s)return i;}return w.length-1;}
+function avRandom(seed,player){
+  var r=avRng(avHash(seed));
+  return {sk:avPickW(r,[.07,.28,.35,.2,.08,.02]),hs:avPickW(r,player?[.06,.2,.22,.2,.05,.06,.06,.15,0]:[.05,.15,.2,.18,.05,.07,.05,.1,.15]),hc:avPickW(r,[.45,.2,.1,.06,.04,.04,.06,.05]),
+    gl:avPickW(r,[.8,.07,.08,.05]),ac:avPickW(r,player?[.6,.34,.04,.02]:[.7,.15,.1,.05]),bd:avPickW(r,[.8,.12,.08]),of:player?0:avPickW(r,[.3,.3,.2,.2]),oc:avPickW(r,[.2,.15,.15,.1,.1,.1,.1,.1])};
+}
+function avFor(p,t){var c=avRandom('p'+p.id,true);c.col=t&&t.color;return c;}
+function avSvg(c){
+  var skin=AV.skin[c.sk]||AV.skin[1],hair=AV.hair[c.hc]||AV.hair[0],oc=c.col||AV.oc[c.oc]||AV.oc[0],hs=c.hs,cap=(c.ac===2||c.ac===3),o='';
+  var dk='#000',wh='#fff';
+  var ink=function(col){var n=parseInt(col.slice(1),16);return ((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)>150?'#1b222c':'#f3f6fa';}(oc);
+  o+='<rect width="100" height="100" fill="#10161e"/><rect width="100" height="100" fill="'+oc+'" opacity=".2"/><ellipse cx="50" cy="38" rx="34" ry="34" fill="'+oc+'" opacity=".12"/>';
+  /* rambut belakang */
+  if(hs===5)o+='<path d="M29 38C27 16 42 10 50 10C58 10 73 16 71 38L73 66C70 70 64 70 62 63L38 63C36 70 30 70 27 66Z" fill="'+hair+'"/>';
+  if(hs===7&&!cap)o+='<g fill="'+hair+'"><circle cx="33" cy="30" r="9"/><circle cx="41" cy="19" r="10"/><circle cx="53" cy="16" r="10"/><circle cx="64" cy="22" r="10"/><circle cx="69" cy="33" r="8"/><circle cx="31" cy="40" r="6"/><circle cx="69" cy="42" r="6"/></g>';
+  if(hs===8)o+='<path d="M27 44C25 18 40 10 50 10C60 10 75 18 73 44C73 58 66 66 62 70L38 70C34 66 27 58 27 44Z" fill="'+oc+'"/>';
+  /* badan */
+  var tor='M12 100C12 80 26 70 50 68C74 70 88 80 88 100Z';
+  if(hs===8){o+='<path d="'+tor+'" fill="'+oc+'"/>';}
+  else if(c.of===3){o+='<path d="'+tor+'" fill="#27303c"/><path d="M40 68L50 100L60 68Z" fill="#f1f4f8"/><path d="M50 74L46 100H54Z" fill="'+oc+'"/><path d="M40 68L33 100L50 84Z M60 68L67 100L50 84Z" fill="#344052"/>';}
+  else if(c.of===2){o+='<path d="'+tor+'" fill="'+oc+'"/><path d="M50 74V100" stroke="'+dk+'" stroke-opacity=".25" stroke-width="1.5"/><circle cx="50" cy="84" r="1.4" fill="'+dk+'" opacity=".35"/><circle cx="50" cy="93" r="1.4" fill="'+dk+'" opacity=".35"/>';}
+  else if(c.of===1){o+='<path d="'+tor+'" fill="'+oc+'"/><path d="M34 69Q50 82 66 69" fill="none" stroke="'+dk+'" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/><path d="M45 78V92M55 78V92" stroke="'+ink+'" stroke-width="1.6" stroke-linecap="round"/>';}
+  else{o+='<path d="'+tor+'" fill="'+oc+'"/><path d="M12 100C12 84 18 76 28 72L30 100Z M88 100C88 84 82 76 72 72L70 100Z" fill="'+wh+'" opacity=".16"/><path d="M42 68L50 78L58 68" fill="none" stroke="'+ink+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>';}
+  /* leher dan kepala */
+  if(hs!==8)o+='<path d="M43 52h14v18C54 76 46 76 43 70Z" fill="'+skin+'"/><path d="M43 60C48 66 52 66 57 60V56H43Z" fill="'+dk+'" opacity=".16"/>';
+  else o+='<path d="M30 66C36 73 64 73 70 66L75 84C62 90 38 90 25 84Z" fill="'+oc+'"/><path d="M30 66C36 73 64 73 70 66" fill="none" stroke="'+dk+'" stroke-opacity=".22" stroke-width="2"/>';
+  o+='<ellipse cx="33.5" cy="43" rx="3" ry="5" fill="'+skin+'"/><ellipse cx="66.5" cy="43" rx="3" ry="5" fill="'+skin+'"/><ellipse cx="33.5" cy="43" rx="3" ry="5" fill="'+dk+'" opacity=".1"/><ellipse cx="66.5" cy="43" rx="3" ry="5" fill="'+dk+'" opacity=".1"/>';
+  o+='<ellipse cx="50" cy="40" rx="17" ry="20" fill="'+skin+'"/><path d="M36 52C42 62 58 62 64 52C60 58 40 58 36 52Z" fill="'+dk+'" opacity=".1"/>';
+  /* jenggot */
+  if(c.bd===1)o+='<path d="M34 46C36 58 44 60 50 60C56 60 64 58 66 46C62 52 56 54 50 54C44 54 38 52 34 46Z" fill="'+hair+'" opacity=".5"/>';
+  if(c.bd===2)o+='<path d="M33 44C33 60 42 66 50 66C58 66 67 60 67 44C63 54 57 55 50 55C43 55 37 54 33 44Z" fill="'+hair+'"/>';
+  /* rambut depan */
+  var top={1:'M33.5 38C33 22 42 17 50 17C58 17 67 22 66.5 38C62 31 56 28 50 28C44 28 38 31 33.5 38Z',2:'M32 40C30 20 42 14 51 14C62 14 70 22 68 40C65 30 58 25 46 25C40 25 35 31 32 40Z',3:'M32 40C30 18 46 12 56 15C66 18 70 28 68 40C64 28 52 24 42 28C38 31 34 36 32 40Z'};
+  if(cap&&(hs===4||hs===6||hs===7||hs===2||hs===3))o+='<path d="'+top[1]+'" fill="'+hair+'"/>';
+  else if(!cap){
+    if(hs===1||hs===2||hs===3)o+='<path d="'+top[hs]+'" fill="'+hair+'"/>';
+    if(hs===4)o+='<path d="'+top[1]+'" fill="'+hair+'" opacity=".4"/><path d="M44 24C44 11 47 6 50 5C53 6 56 11 56 24C54 21 46 21 44 24Z" fill="'+hair+'"/>';
+    if(hs===5)o+='<path d="'+top[3]+'" fill="'+hair+'"/>';
+    if(hs===6)o+='<path d="'+top[2]+'" fill="'+hair+'"/><circle cx="50" cy="11" r="7" fill="'+hair+'"/><rect x="45" y="17" width="10" height="3" rx="1.5" fill="'+oc+'"/>';
+    if(hs===7)o+='<path d="'+top[1]+'" fill="'+hair+'"/>';
+  }
+  if(hs===8)o+='<path d="M32 36C33 22 42 17 50 17C58 17 67 22 68 36C62 27 38 27 32 36Z" fill="'+oc+'"/><path d="M32 36C38 27 62 27 68 36" fill="none" stroke="'+dk+'" stroke-opacity=".2" stroke-width="1.5"/>';
+  /* kacamata */
+  if(c.gl===1)o+='<g fill="'+wh+'" fill-opacity=".14" stroke="#14181f" stroke-width="1.7"><circle cx="42.5" cy="41" r="5.6"/><circle cx="57.5" cy="41" r="5.6"/></g><path d="M48 40.5Q50 39 52 40.5M36.9 40L33 40M63.1 40L67 40" fill="none" stroke="#14181f" stroke-width="1.5"/>';
+  if(c.gl===2)o+='<g fill="'+wh+'" fill-opacity=".14" stroke="#14181f" stroke-width="1.7"><rect x="36" y="36.5" width="12.4" height="9" rx="2"/><rect x="51.6" y="36.5" width="12.4" height="9" rx="2"/></g><path d="M48.4 40.5H51.6M36 40H33M64 40H67" fill="none" stroke="#14181f" stroke-width="1.5"/>';
+  if(c.gl===3)o+='<g fill="#0c0f14"><rect x="35.5" y="36.5" width="13.5" height="8" rx="3.5"/><rect x="51" y="36.5" width="13.5" height="8" rx="3.5"/></g><path d="M49 39H51M35.5 38.5L33 38M64.5 38.5L67 38" stroke="#0c0f14" stroke-width="1.6"/><path d="M38 38.5h6M53.5 38.5h6" stroke="#fff" stroke-opacity=".3" stroke-width="1.2" stroke-linecap="round"/>';
+  /* aksesori */
+  if(c.ac===1)o+='<path d="M32 40C30 12 70 12 68 40" fill="none" stroke="#1b2029" stroke-width="3.6" stroke-linecap="round"/><rect x="29" y="37" width="6" height="12" rx="3" fill="#1b2029"/><rect x="65" y="37" width="6" height="12" rx="3" fill="#1b2029"/><path d="M32 49C32 58 38 60 44 58" fill="none" stroke="#1b2029" stroke-width="1.8" stroke-linecap="round"/><circle cx="45" cy="58" r="2.2" fill="#1b2029"/><rect x="29.8" y="39" width="1.6" height="8" rx=".8" fill="'+oc+'"/><rect x="68.6" y="39" width="1.6" height="8" rx=".8" fill="'+oc+'"/>';
+  if(c.ac===2)o+='<path d="M32 31C31 14 69 14 68 31Z" fill="'+oc+'"/><ellipse cx="50" cy="31.5" rx="21" ry="3.6" fill="'+oc+'"/><ellipse cx="50" cy="31.5" rx="21" ry="3.6" fill="'+dk+'" opacity=".25"/><path d="M32 31C31 14 69 14 68 31Z" fill="none"/>';
+  if(c.ac===3)o+='<path d="M32 32C30 13 70 13 68 32Z" fill="'+oc+'"/><rect x="31.5" y="27" width="37" height="6.5" rx="3" fill="'+wh+'" opacity=".22"/><circle cx="50" cy="12" r="4.2" fill="'+oc+'"/>';
+  return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">'+o+'</svg>';
+}
+function avatar(c,size){return '<span class="avt '+(size||'sm')+'">'+avSvg(c)+'</span>';}
+function avDefault(){return avRandom('coach'+(S&&S.coach||''),false);}
+function coachAv(){if(S&&!S.av)S.av=avDefault();return S&&S.av;}
+function avPicker(c,ctx){
+  var rows=AV_ROWS.map(function(r){
+    var vals=AV[r[3]],cur=c[r[1]]||0;
+    var btns=vals.map(function(v,i){
+      var on=cur===i;
+      return r[2]==='sw'?'<button type="button" class="avsw'+(on?' on':'')+'" style="--c:'+v+'" data-act="avset" data-ctx="'+ctx+'" data-k="'+r[1]+'" data-id="'+i+'" aria-label="'+r[0]+' '+(i+1)+'" aria-pressed="'+on+'"></button>':'<button type="button" class="avch'+(on?' on':'')+'" data-act="avset" data-ctx="'+ctx+'" data-k="'+r[1]+'" data-id="'+i+'" aria-pressed="'+on+'">'+esc(v)+'</button>';
+    }).join('');
+    return '<div class="avrow"><label>'+r[0]+'</label><div class="avopts">'+btns+'</div></div>';
+  }).join('');
+  return '<div class="avedit"><div class="avprev">'+avatar(c,'xl')+'<button type="button" class="btn sm" data-act="avrand" data-ctx="'+ctx+'">Acak penampilan</button></div><div class="avrows">'+rows+'</div></div>';
+}
+function avEditModal(){
+  closeModal();
+  openModal('<div class="mh"><div><h3>Ubah penampilan coach</h3><div class="sub"><span>Coach '+esc(S.coach)+'</span></div></div><button class="x" data-act="close">Batal</button></div><div class="mb" style="display:block">'+avPicker(ui.avEdit,'edit')+'<div class="btnrow" style="margin-top:14px"><button class="btn pri" data-act="avsave">Simpan penampilan</button></div></div>');
+}
 /* Asset gambar: taruh di assets/teams/<id>.png dan assets/heroes/<nama-hero>.png. Bila tidak ada, tampilan teks lama dipakai. */
 var IMGLOAD=' onload="this.parentNode.classList.add(\'hasimg\')" onerror="this.remove()"';
 function heroSlug(h){return h.name.toLowerCase().replace(/[^a-z0-9]/g,'');}
@@ -768,6 +865,7 @@ function createScreen(){
    '<div class="fld"><label for="cp-country">Negara asal</label><select id="cp-country">'+opts+'</select></div>'+
    '</div>'+(ui.cErr?'<p class="err" role="alert" style="margin:10px 0 0">'+esc(ui.cErr)+'</p>':'')+
    '<p class="note" style="margin-top:10px">Nama panggung dipakai di dalam game (contoh: Coach Aryo). Nama asli tampil di profilmu.</p></div></section>'+
+   '<section class="panel" style="margin-bottom:14px"><h3>Penampilan coach</h3><div class="pb">'+avPicker(ui.av||(ui.av=avRandom('baru'+Date.now(),false)),'new')+'</div></section>'+
    '<div class="fld"><label>Latar belakang</label></div><div class="tgrid" style="margin-top:6px">'+cards+'</div>'+
    '<p class="note">Latar belakang memengaruhi tim mana yang lebih mungkin menawarimu pekerjaan.</p>'+
    '<div class="foot"><button class="btn" data-act="back">Kembali</button><button class="btn pri" data-act="tonext">Lihat tawaran tim</button></div>';
@@ -818,7 +916,7 @@ function gameScreen(){
   var t=myTeam();
   var payroll=t.players.reduce(function(a,p){return a+p.salary;},0);
   $app.innerHTML=
-   '<div class="top"><div class="who">'+badge(t)+'<div><b>'+esc(t.name)+'</b><span class="mut">Coach '+esc(S.coach)+'</span></div></div>'+
+   '<div class="top"><div class="who">'+badge(t)+avatar(coachAv(),'xs')+'<div><b>'+esc(t.name)+'</b><span class="mut">Coach '+esc(S.coach)+'</span></div></div>'+
    '<div class="stats"><span>Season <b>'+seasonYear(S)+'</b></span><span>Pekan <b>'+Math.min(S.lg.week+1,S.lg.fx.length)+'/'+S.lg.fx.length+'</b></span><span>Budget <b class="num">'+rp(t.budget)+'</b></span><span>Gaji <b class="num">'+rp(payroll)+'/bln</b></span></div></div>'+
    '<div class="shell"><nav class="nav" aria-label="Menu">'+
    NAV.map(function(n){return '<button data-act="nav" data-v="'+n[0]+'" aria-label="'+n[1]+'" title="'+n[1]+'"'+(ui.view===n[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n[0]]||'')+'</svg>'+((n[0]==='home'&&ui.view!=='home'&&S.off&&S.off.length)?'<i class="dot"></i>':'')+'</button>';}).join('')+
@@ -843,7 +941,7 @@ function homeView(){
   var st=startersOf(t);
   var payroll=t.players.reduce(function(a,p){return a+p.salary;},0);
   var rows=st.map(function(p){
-    return '<tr data-act="player" data-id="'+p.id+'" tabindex="0"><td>'+rolePill(p.role)+'</td><td>'+esc(p.name)+'</td><td class="c">'+p.ovr+'</td><td>'+bar(p.ovr,100,'var(--'+p.role.toLowerCase()+')')+'</td></tr>';
+    return '<tr data-act="player" data-id="'+p.id+'" tabindex="0"><td>'+rolePill(p.role)+'</td><td><span class="nm">'+avatar(avFor(p,t),'xs')+esc(p.name)+'</span></td><td class="c">'+p.ovr+'</td><td>'+bar(p.ovr,100,'var(--'+p.role.toLowerCase()+')')+'</td></tr>';
   }).join('');
   var inboxState=S.inboxState||(S.inboxState={});
   var mails=newInboxCached().map(function(m,i){
@@ -862,7 +960,7 @@ function homeView(){
     '</div>'+
     '<div class="cols"><div class="stack">'+
       '<section class="panel"><h3>Starting five</h3><div class="tw"><table><thead><tr><th>Role</th><th>Pemain</th><th class="c">OVR</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></section>'+
-      (S.cp?'<section class="panel"><h3>Profil coach</h3><div class="pb"><dl class="kv"><dt>Nama asli</dt><dd>'+esc(S.cp.real)+'</dd><dt>Nama panggung</dt><dd>'+esc(S.coach)+'</dd><dt>Umur</dt><dd>'+S.cp.age+' tahun</dd><dt>Negara</dt><dd>'+esc(S.cp.country)+'</dd><dt>Latar belakang</dt><dd>'+esc(bgOf(S.bg).n)+'</dd></dl></div></section>':'')+
+      (S.cp?'<section class="panel"><h3>Profil coach</h3><div class="pb"><div class="nm" style="margin-bottom:12px">'+avatar(coachAv(),'lg')+'<button class="btn sm" data-act="avedit">Ubah penampilan</button></div><dl class="kv"><dt>Nama asli</dt><dd>'+esc(S.cp.real)+'</dd><dt>Nama panggung</dt><dd>'+esc(S.coach)+'</dd><dt>Umur</dt><dd>'+S.cp.age+' tahun</dd><dt>Negara</dt><dd>'+esc(S.cp.country)+'</dd><dt>Latar belakang</dt><dd>'+esc(bgOf(S.bg).n)+'</dd></dl></div></section>':'')+
     '</div><section class="panel"><h3>Inbox</h3>'+mails+incomingOffers+eventArchive+'</section></div>';
 }
 var _inbox=null,_inboxFor=null;
@@ -1109,7 +1207,7 @@ function squadView(){
       :'<button class="btn sm" data-act="makestarter" data-id="'+p.id+'" onclick="event.stopPropagation()">Jadikan Starter</button>';
     return '<tr data-act="player" data-id="'+p.id+'" tabindex="0">'+
       '<td class="c">'+lineupBtn+'</td>'+
-      '<td>'+esc(p.name)+' '+(isForeign(p)?'<span class="pill p-warn">IMP '+esc(p.reg)+'</span>':'')+'</td><td>'+rolePill(p.role)+'</td>'+
+      '<td><span class="nm">'+avatar(avFor(p,t),'xs')+'<span>'+esc(p.name)+'</span></span> '+(isForeign(p)?'<span class="pill p-warn">IMP '+esc(p.reg)+'</span>':'')+'</td><td>'+rolePill(p.role)+'</td>'+
       '<td class="c">'+p.age+'</td><td class="c a4">'+p.ovr+'</td><td class="c mut">'+p.pot+'</td>'+
       ATTRS.map(function(a){return '<td class="c '+aClass(p.a[a[0]])+'">'+p.a[a[0]]+'</td>';}).join('')+
       '<td class="c"><span class="pill '+m[1]+'">'+m[0]+'</span></td><td class="c">'+rp(p.salary)+'</td></tr>';
@@ -1204,7 +1302,7 @@ function playerModal(id){
   var isMine=t.id===S.teamId;
   var actionBtn=isMine&&!p.starter?'<button class="btn pri sm" data-act="makestarter_modal" data-id="'+p.id+'">Jadikan Starter '+p.role+'</button>':'';
   openModal(
-   '<div class="mh">'+badge(t)+'<div><h3>'+esc(p.name)+'</h3><div class="sub">'+rolePill(p.role)+'<span>'+esc(t.name)+'</span>'+playerNation(p)+'<span>Usia '+p.age+'</span><span>'+(p.starter?'★ Starter':'Cadangan')+'</span>'+actionBtn+'</div></div><button class="x" data-act="close">Tutup</button></div>'+
+   '<div class="mh">'+avatar(avFor(p,t),'md')+'<div><h3>'+esc(p.name)+'</h3><div class="sub">'+rolePill(p.role)+'<span>'+esc(t.name)+'</span>'+playerNation(p)+'<span>Usia '+p.age+'</span><span>'+(p.starter?'★ Starter':'Cadangan')+'</span>'+actionBtn+'</div></div><button class="x" data-act="close">Tutup</button></div>'+
    '<div class="mb"><div><div class="big"><div><small>OVR</small><b>'+p.ovr+'</b></div><div><small>POT</small><b class="mut">'+p.pot+'</b></div><div><small>Form</small><b>'+p.form.toFixed(1)+'</b></div></div>'+
    '<h4 style="margin-top:16px">Atribut</h4><dl class="kv">'+attrs+'</dl></div>'+
    '<div><h4>Hero pool (mastery)</h4><dl class="kv">'+heroes+'</dl>'+
@@ -2503,7 +2601,7 @@ function startCareer(){
     teams=teams.concat([ct]);teamId=ct.id;
   }
   var t=teams.filter(function(x){return x.id===teamId;})[0];if(!t)return;
-  S={v:1,seed:ui.seed,coach:ui.coach.trim().slice(0,24)||'Coach',bg:ui.bg,cp:{real:ui.cp.real.trim().slice(0,32),age:+ui.cp.age,country:ui.cp.country},teamId:t.id,season:1,week:0,teams:teams};initLeague();ensureTransfer();
+  S={v:1,seed:ui.seed,av:ui.av||avRandom('x',false),coach:ui.coach.trim().slice(0,24)||'Coach',bg:ui.bg,cp:{real:ui.cp.real.trim().slice(0,32),age:+ui.cp.age,country:ui.cp.country},teamId:t.id,season:1,week:0,teams:teams};initLeague();ensureTransfer();
   _inbox=null;_inboxFor=null;
   ui.screen='game';ui.view='home';ui.preview=null;ui.pick=null;ui.offers=null;ui.live=null;
   save();render();
@@ -2519,7 +2617,7 @@ function go(v){ui.view=v;ui.resetArm=false;ui.trArm=null;ui.trMsg=null;if(S)save
 function act(el,e){
   var a=el.getAttribute('data-act'),id=el.getAttribute('data-id'),k=el.getAttribute('data-k');
   switch(a){
-    case 'new':ui.rerolled=false;ui.screen='create';ui.preview=null;ui.pick=null;ui.offers=null;ui.seed=0;ui.cErr='';ui.sErr='';ui.ct={name:'',tag:'',color:'#4aa8ff'};render();break;
+    case 'new':ui.av=null;ui.rerolled=false;ui.screen='create';ui.preview=null;ui.pick=null;ui.offers=null;ui.seed=0;ui.cErr='';ui.sErr='';ui.ct={name:'',tag:'',color:'#4aa8ff'};render();break;
     case 'bg':readFields();ui.bg=id;ui.offers=null;createScreen();break;
     case 'tonext':readFields();var ag=Math.floor(+ui.cp.age);var em=ui.cp.real.trim().length<2?'Isi nama asli dulu (minimal 2 huruf).':ui.coach.trim().length<2?'Isi nama panggung dulu (minimal 2 huruf).':(!(ag>=18&&ag<=70))?'Umur harus antara 18 dan 70 tahun.':'';if(em){ui.cErr=em;createScreen();break;}ui.cp.age=String(ag);ui.cErr='';ui.offers=null;ui.pick=null;ui.screen='select';render();window.scrollTo(0,0);break;
     case 'tocreate':readFields();ui.screen='create';render();break;
@@ -2613,6 +2711,10 @@ function act(el,e){
     case 'dlsave':dlSave();break;
     case 'modalback':modalBack();break;
     case 'close':closeModal();break;
+    case 'avset':{var cx=el.getAttribute('data-ctx'),tg=cx==='edit'?ui.avEdit:ui.av;if(tg){tg[k]=+id;}if(cx==='edit')avEditModal();else{readFields();createScreen();}break;}
+    case 'avrand':{var cx2=el.getAttribute('data-ctx'),nv=avRandom('r'+Math.random(),false);if(cx2==='edit'){ui.avEdit=nv;avEditModal();}else{readFields();ui.av=nv;createScreen();}break;}
+    case 'avedit':ui.avEdit=JSON.parse(JSON.stringify(coachAv()));avEditModal();break;
+    case 'avsave':S.av=ui.avEdit;ui.avEdit=null;save();closeModal();gameScreen();break;
     case 'closeov':if(e.target===el)closeModal();break;
     case 'savenow':save();renderView();break;
     case 'totitle':if(S)save();ui.screen='title';render();break;
