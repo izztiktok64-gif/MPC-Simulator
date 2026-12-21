@@ -1,0 +1,13 @@
+Nama file = id tim, format .png (disarankan persegi 256x256, latar transparan).
+
+rrq.png   (RRQ Hoshe)
+onk.png   (ONIK Esports)
+evz.png   (EVOZ Legends)
+alt.png   (Alter Ega)
+bgt.png   (Bigetron Alfa)
+gkf.png   (Geek Fan)
+dwu.png   (Dewa Unites)
+tlq.png   (Team Liquad ID)
+nav.png   (NAVO Esports)
+
+Tim buatan pemain memakai id tim itu sendiri, jadi tidak punya gambar bawaan.

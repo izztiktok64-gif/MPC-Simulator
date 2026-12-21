@@ -70,6 +70,11 @@ h1,h2,h3{font-family:var(--f-head);font-weight:600;margin:0;letter-spacing:.02em
 .tcard .exp{grid-column:1/-1;font-size:12.5px;color:var(--fg);border-top:1px solid var(--line);padding-top:7px;margin-top:4px}
 .badge{display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0 6px;border-radius:6px;background:color-mix(in srgb,var(--c) 18%,var(--panel));border:1px solid var(--c);color:var(--c);font-family:var(--f-head);font-weight:700;font-size:18px;letter-spacing:.04em}
 .badge.sm{min-width:30px;height:30px;font-size:13px;border-radius:5px}
+.badge,.hav{position:relative;overflow:hidden}
+.aimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.hav .aimg{object-fit:cover}
+.hasimg{color:transparent!important;font-size:0!important}
+.badge.hasimg{background:transparent;border-color:transparent}
 .foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:16px}
 
 /* game shell */
@@ -701,7 +706,10 @@ function newInbox(team){
 /* ───────── Render helpers ───────── */
 var $app=document.getElementById('app');
 var $modal=document.getElementById('modal');
-function badge(t,sm){return '<span class="badge'+(sm?' sm':'')+'" style="--c:'+t.color+'">'+t.tag+'</span>';}
+/* Asset gambar: taruh di assets/teams/<id>.png dan assets/heroes/<nama-hero>.png. Bila tidak ada, tampilan teks lama dipakai. */
+var IMGLOAD=' onload="this.parentNode.classList.add(\'hasimg\')" onerror="this.remove()"';
+function heroSlug(h){return h.name.toLowerCase().replace(/[^a-z0-9]/g,'');}
+function badge(t,sm){return '<span class="badge'+(sm?' sm':'')+'" style="--c:'+t.color+'">'+t.tag+'<img class="aimg" alt="" src="assets/teams/'+esc(t.id)+'.png"'+IMGLOAD+'></span>';}
 function rolePill(r){return '<span class="rp r-'+r+'">'+r+'</span>';}
 function bar(v,max,color,w){return '<span class="bar'+(w?' w':'')+'" style="'+(color?'--c:'+color+';':'')+'"><i style="width:'+Math.round(v/max*100)+'%"></i></span>';}
 function arrow(on,dir){return on?(dir<0?' ▾':' ▴'):'';}
@@ -1630,7 +1638,7 @@ function liveDraftView(){
   var phName=isDone?'DRAFT SELESAI':(L.step<6?'BAN PHASE 1':L.step<12?'PICK PHASE 1':L.step<16?'BAN PHASE 2':'PICK PHASE 2');
   var nPick=L.picks[mySide].filter(function(s){return s.heroId!=null;}).length;
   var title=isDone?'Persiapan: swap hero':(cur.type==='ban'?'Ban kamu ('+(cur.idx+1)+' dari 5)':'Pick kamu ('+(nPick+1)+' dari 5)');
-  function av(h,cls){var i=h?h.name.replace(/[^A-Za-z]/g,'').slice(0,2):'';return h?'<span class="hav '+(cls||'')+'" style="--c:var(--'+h.role.toLowerCase()+')">'+esc(i)+'</span>':'<span class="hav empty"></span>';}
+  function av(h,cls){var i=h?h.name.replace(/[^A-Za-z]/g,'').slice(0,2):'';return h?'<span class="hav '+(cls||'')+'" style="--c:var(--'+h.role.toLowerCase()+')">'+esc(i)+'<img class="aimg" alt="" src="assets/heroes/'+heroSlug(h)+'.png"'+IMGLOAD+'></span>':'<span class="hav empty"></span>';}
   function mt(pl,h,sl){var m=pl.pool.filter(function(e){return e.h===h.id;})[0];return ' · '+h.type+' · ★'+(m?m.m:'-')+(h.role!==sl.role?' · off-role':'');}
   function sideCard(sd,teamObj){
     var me=sd===mySide;
