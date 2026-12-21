@@ -1,0 +1,7 @@
+{
+  "appId": "id.mpc.coachmanager",
+  "appName": "MPC Coach Manager",
+  "webDir": "www",
+  "backgroundColor": "#090c11",
+  "android": { "allowMixedContent": false }
+}

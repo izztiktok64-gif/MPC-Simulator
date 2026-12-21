@@ -1,0 +1,22 @@
+{
+  "name": "mpc-coach-manager",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MPC Coach Manager - game simulasi coach esport",
+  "scripts": {
+    "setup": "npm install && npx cap add android && npx capacitor-assets generate --android --assetPath resources && npx cap sync android",
+    "sync": "npx cap sync android",
+    "apk": "npm run sync && cd android && ./gradlew assembleDebug",
+    "open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/filesystem": "^6.0.2",
+    "@capacitor/share": "^6.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.2.0"
+  }
+}
