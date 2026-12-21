@@ -20,4 +20,4 @@ Ganti `www/index.html` dengan versi baru, lalu `npm run apk` (atau push ulang ke
 ## Catatan
 - APK debug cukup untuk dipasang sendiri. Untuk Play Store, buat Release build bertanda tangan (Build > Generate Signed Bundle di Android Studio).
 - Font Google dimuat saat online; saat offline game memakai font cadangan sistem.
-- Ganti ikon lewat `resources/icon.png` (1024x1024) lalu jalankan `npm run setup` lagi.
+- Ganti logo di folder `assets/` (lihat `assets/README.md`), lalu push; ikon dan splash dibuat otomatis.

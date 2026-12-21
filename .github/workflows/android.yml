@@ -15,6 +15,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - run: npm install
+      - run: node scripts/apply-assets.mjs
       - run: npx cap add android
       - run: npx capacitor-assets generate --android --assetPath resources
       - run: npx cap sync android
