@@ -3,6 +3,8 @@ on:
   push:
     branches: [main, master]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -21,3 +23,11 @@ jobs:
         with:
           name: MPC-Coach-Manager-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Rilis APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk MPC-Coach-Manager.apk
+          gh release create "v1.0.${{ github.run_number }}" MPC-Coach-Manager.apk \
+            --title "MPC Coach Manager v1.0.${{ github.run_number }}" \
+            --notes "APK debug. Unduh MPC-Coach-Manager.apk lalu pasang di Android." --latest
