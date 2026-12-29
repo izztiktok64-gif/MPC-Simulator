@@ -1,25 +1,19 @@
 # SFX event pertandingan
 
-Taruh file suara di folder ini. Format: .mp3, .ogg, atau .wav (pilih salah satu per nama). Nama file persis:
+File sudah terisi dari paket MLBB-sfx. Format yang dibaca: .mp3, .ogg, .wav. Awalan `a-` = aksi timmu, `e-` = aksi lawan. Bila file satu sisi tidak ada, dipakai sisi lainnya.
 
 | Nama file | Kapan diputar |
 |---|---|
-| matchstart | Game mulai |
-| firstblood | First Blood |
-| doublekill | Double kill |
-| triplekill | Triple kill |
-| megakill | 4 kill beruntun cepat |
-| killingspree | 3 kill beruntun tanpa mati |
-| kill | Kill biasa (pendek, jangan terlalu panjang) |
-| ace | Satu tim habis |
-| turtle | Turtle diambil |
-| lord | Lord diambil |
-| tower | Tower hancur |
-| victory | Timmu menang |
-| defeat | Timmu kalah |
+| first-blood | First Blood (kedua sisi) |
+| a-/e-doublekill, triplekill, maniac, savage | Beruntun cepat 2, 3, 4, 5 kill |
+| a-/e-killingspree, megakill, unstoppable, monsterkill, godlike, legendary | Rentetan kill tanpa mati: 3, 4, 5, 6, 7, 8 atau lebih |
+| shutdown | Menghentikan rentetan kill lawan (3 kill atau lebih) |
+| a-enemyslain | Timmu menumbangkan lawan (kill biasa) |
+| e-allyslain | Pemain timmu tumbang (kill biasa) |
+| a-/e-turtle, a-/e-lord | Turtle atau Lord diambil timmu (a-) atau lawan (e-) |
+| a-destturret | Timmu menghancurkan tower lawan |
+| a-turretdest | Tower timmu dihancurkan lawan |
+| wiped-out | Ace (satu tim habis) |
+| victory, defeat | Game berakhir |
 
-Catatan:
-- Yang belum ada filenya otomatis dilewati (tidak ada suara, tidak error).
-- Hanya satu suara pengumuman diputar sekaligus. Suara dengan prioritas lebih tinggi (mis. ace, victory) memotong yang lebih rendah. "kill" biasa tidak memotong pengumuman.
-- Jarak antar kill di tontonan sudah diperlebar (minimal sekitar 2,4 detik) supaya suara tidak bertumpuk. Pakai klip sekitar 1-2 detik.
-- Pakai suara bebas hak cipta atau buatanmu sendiri. Ukuran kecil (mp3 mono, di bawah 100 KB per klip) agar APK tidak membengkak.
+Aturan putar: satu pengumuman sekaligus. Prioritas lebih tinggi memotong yang lebih rendah; kill biasa tidak pernah memotong. Saat "Lewati ke akhir" hanya victory/defeat yang berbunyi.

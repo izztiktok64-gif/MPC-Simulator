@@ -1655,28 +1655,38 @@ function sfxUI(a,el){
 }
 /* SFX event dari file buatanmu: assets/audio/sfx/<nama>.mp3|ogg|wav. Bila file tidak ada, tidak ada suara. */
 var SND_EXT=['mp3','ogg','wav'];
-function sndFile(name,cb){
+function sndFile(name,cb,fail){
   var c=SND.cache[name];
-  if(c&&c.ok===false)return;
-  if(c&&c.url){cb(c.url);return;}
-  if(c)return;
-  c=SND.cache[name]={ok:null,i:0};
+  if(c&&c.ok===false){if(fail)fail();return;}
+  if(c&&c.ok){cb(c.url);return;}
+  if(c){c.q.push([cb,fail]);return;}
+  c=SND.cache[name]={ok:null,i:0,q:[[cb,fail]]};
+  function done(ok){c.ok=ok;var q=c.q;c.q=[];q.forEach(function(x){if(ok)x[0](c.url);else if(x[1])x[1]();});}
   (function tryNext(){
-    if(c.i>=SND_EXT.length){c.ok=false;return;}
+    if(c.i>=SND_EXT.length){done(false);return;}
     var url='assets/audio/sfx/'+name+'.'+SND_EXT[c.i++],a=new Audio();
-    a.preload='auto';a.oncanplaythrough=function(){a.oncanplaythrough=null;c.ok=true;c.url=url;cb(url);};a.onerror=tryNext;a.src=url;
+    a.preload='auto';a.oncanplaythrough=function(){a.oncanplaythrough=null;c.url=url;done(true);};a.onerror=tryNext;a.src=url;
   })();
 }
-var SFX_PRI={firstblood:3,doublekill:3,triplekill:4,megakill:5,killingspree:3,ace:6,victory:7,defeat:7,matchstart:2,turtle:2,lord:3,tower:2,kill:1};
-function sfxEvent(name){
+function sndFirst(list,cb,i){
+  i=i||0;if(i>=list.length)return;
+  sndFile(list[i],cb,function(){sndFirst(list,cb,i+1);});
+}
+/* Prioritas: angka lebih besar memotong yang lebih kecil. Kill biasa tidak memotong pengumuman. */
+function sfxEvent(list,pri){
   if(!SND.on||SND.vol<=0)return;
-  var pri=SFX_PRI[name]||1;
-  if(SND.ann&&!SND.ann.ended&&!SND.ann.paused){if(pri<=SND.annPri&&name!=='kill')return;if(name==='kill')return;try{SND.ann.pause();}catch(e){}}
-  sndFile(name,function(url){
+  if(ui.vw&&ui.vw.skipping&&pri<7)return;
+  if(typeof list==='string')list=[list];
+  if(SND.ann&&!SND.ann.ended&&!SND.ann.paused){if(pri<=SND.annPri)return;try{SND.ann.pause();}catch(e){}}
+  sndFirst(list,function(url){
+    if(SND.ann&&!SND.ann.ended&&!SND.ann.paused&&pri<=SND.annPri)return;
     var a=new Audio(url);a.volume=SND.vol;SND.ann=a;SND.annPri=pri;
     var p=a.play();if(p&&p.catch)p.catch(function(){});
   });
 }
+/* a- = aksi dari timmu, e- = aksi dari lawan. Bila file sisi itu tidak ada, dipakai sisi lain atau nama polos. */
+function sfxSide(base,mine,pri){sfxEvent([(mine?'a-':'e-')+base,(mine?'e-':'a-')+base,base],pri);}
+var SFX_TAG={fb:['first-blood',3],dbl:['doublekill',3],tri:['triplekill',4],man:['maniac',5],sav:['savage',6],spree:['killingspree',3],mega:['megakill',3],unst:['unstoppable',4],mons:['monsterkill',4],god:['godlike',5],leg:['legendary',6],shut:['shutdown',3]};
 function sndPanel(){
   return '<section class="panel"><h3>Suara</h3><div class="pb"><div class="btnrow" style="align-items:center"><button class="btn'+(SND.on?' pri':'')+'" data-act="sndtoggle">Suara: '+(SND.on?'nyala':'mati')+'</button></div>'+
    '<div class="fld" style="margin-top:12px"><label for="sndvol">Volume ('+Math.round(SND.vol*100)+'%)</label><input id="sndvol" type="range" min="0" max="100" value="'+Math.round(SND.vol*100)+'"></div>'+
@@ -1718,7 +1728,7 @@ function vwBuild(res,myId){
   var nF=K?clamp(Math.round(K/2.4),1,Math.min(K,14)):0,sizes=[];
   for(var f=0;f<nF;f++)sizes.push(1);
   for(var r=K-nF;r>0;r--)sizes[Math.min(nF-1,Math.floor(Math.pow(rng(),.7)*nF))]++;
-  var prevEnd=-1e9,real=clamp(Math.max(14+res.dur*1.25+K*3,3.7*K*T/(T-70)),24,130),gap=Math.max(2.5,2.4*T/real),t0=135,t1=T-50,bi=0,firstBlood=true,lastK={},streak={};
+  var prevEnd=-1e9,real=T,gap=3.2,t0=135,t1=T-50,bi=0,firstBlood=true,lastK={},streak={};
   var tfs=[],dd=[];
   for(var u=0;u<nF;u++){tfs.push(t0+(t1-t0)*(u+.25+.5*rng())/nF);dd.push((sizes[u]-1)*gap*1.4);}
   for(var u2=0;u2<nF;u2++){if(u2)tfs[u2]=Math.max(tfs[u2],tfs[u2-1]+dd[u2-1]+gap*1.2);}
@@ -1733,9 +1743,11 @@ function vwBuild(res,myId){
       var tag='';
       if(firstBlood){tag='fb';firstBlood=false;}
       var lk=lastK[kh.id];streak[kh.id]=(streak[kh.id]||0)+1;
-      if(lk!=null&&tt-lk<gap*2.1){kh._mk=(kh._mk||1)+1;if(kh._mk===2)tag=tag||'dbl';else if(kh._mk===3)tag='tri';else if(kh._mk>=4)tag='qua';}else kh._mk=1;
+      var vs0=streak[vh.id]||0;
+      if(lk!=null&&tt-lk<gap*2.1){kh._mk=(kh._mk||1)+1;if(kh._mk===2)tag=tag||'dbl';else if(kh._mk===3)tag='tri';else if(kh._mk===4)tag='man';else if(kh._mk>=5)tag='sav';}else kh._mk=1;
       lastK[kh.id]=tt;
-      if(!tag&&streak[kh.id]===3)tag='spree';
+      var sn=streak[kh.id];
+      if(!tag){tag=sn===3?'spree':sn===4?'mega':sn===5?'unst':sn===6?'mons':sn===7?'god':sn>=8?'leg':(vs0>=3?'shut':'');}
       ev.push({t:tt,type:'kill',k:kh.id,v:vh.id,as:as.map(function(h){return h.id;}),until:until,tag:tag,at:L.p,ln:L.ln,n:streak[kh.id]});
       part[kh.id]=1;part[vh.id]=1;as.forEach(function(h){part[h.id]=1;});victimsBySide[vh.si][vh.id]=1;
       Object.keys(streak).forEach(function(id){if(+id===vh.id)streak[id]=0;});
@@ -1791,7 +1803,6 @@ function vwPickLine(a,seed){return a[seed%a.length];}
 function vwApply(V,e,g){
   var H=V.H,res=V.res,my=V.mySi;
   if(e.type==='start'){
-    sfxEvent('matchstart');
     vwSay(V,'Selamat datang di Game '+(ui.live?ui.live.gameNum:1)+'! '+vwTeam(V,0)+' di sisi Blue melawan '+vwTeam(V,1)+' di sisi Red. Draft sudah terkunci.');
     vwSay(V,'Dua draft yang menarik. Kita lihat tim mana yang lebih rapi eksekusinya di fase awal.');
   }else if(e.type==='fill'){
@@ -1809,25 +1820,32 @@ function vwApply(V,e,g){
     if(e.tag==='fb')tx='FIRST BLOOD! '+k.player+' ('+k.hname+') membuka skor atas '+v.player+'!';
     else if(e.tag==='dbl')tx='DOUBLE KILL! '+k.player+' menumbangkan '+v.player+' dan terus mengamuk!';
     else if(e.tag==='tri')tx='TRIPLE KILL! '+k.player+' tidak terbendung dengan '+k.hname+'!';
-    else if(e.tag==='qua')tx='MEGA KILL! '+k.player+' sendirian menghabisi lawan!';
+    else if(e.tag==='man')tx='MANIAC! '+k.player+' menumbangkan empat lawan beruntun!';
+    else if(e.tag==='sav')tx='SAVAGE! '+k.player+' dengan '+k.hname+' tidak terhentikan!';
+    else if(e.tag==='mega')tx=k.player+' mencetak Mega Kill, '+e.n+' kill tanpa mati!';
+    else if(e.tag==='unst')tx=k.player+' tidak terhentikan! '+e.n+' kill beruntun.';
+    else if(e.tag==='mons')tx='MONSTER KILL! '+k.player+' sudah '+e.n+' kill tanpa mati.';
+    else if(e.tag==='god')tx=k.player+' GODLIKE! '+e.n+' kill dengan '+k.hname+'!';
+    else if(e.tag==='leg')tx='LEGENDARY! '+k.player+' menguasai game dengan '+e.n+' kill!';
+    else if(e.tag==='shut')tx='SHUTDOWN! '+k.player+' menghentikan rentetan kill '+v.player+'.';
     else if(e.tag==='spree')tx=k.player+' sudah '+e.n+' kill beruntun. Killing spree dari '+k.hname+'!';
     else tx=vwPickLine([k.player+' dengan '+k.hname+' menumbangkan '+v.player+' ('+v.hname+')!','Habis! '+v.player+' dikunci '+k.player+', '+v.hname+' langsung tumbang.',k.hname+'-nya '+k.player+' tidak memberi ruang. '+v.player+' jatuh.',v.player+' ('+v.hname+') tertangkap di posisi buruk, '+k.player+' menuntaskan.'],seed);
     vwSay(V,tx,cls);
-    sfxEvent(({fb:'firstblood',dbl:'doublekill',tri:'triplekill',qua:'megakill',spree:'killingspree'})[e.tag]||'kill');
+    if(e.tag&&SFX_TAG[e.tag]){var st=SFX_TAG[e.tag];sfxSide(st[0],k.mine,st[1]);}else sfxEvent(k.mine?['a-enemyslain','enemyslain']:['e-allyslain','allyslain'],1);
     if(seed%3===0)vwSay(V,vwPickLine([v.player+' terlalu maju tanpa vision, mudah dipunish.','Itu pengambilan keputusan bagus dari '+vwTeam(V,k.si)+'.','Rotasi '+vwTeam(V,k.si)+' tepat waktu, lawan kalah jumlah.'],seed+1),'');
   }else if(e.type==='ace'){
-    sfxEvent('ace');vwSay(V,'ACE! '+vwTeam(V,e.side)+' menghabisi seluruh tim lawan!',e.side===my?'good':'bad');
+    sfxEvent(['wiped-out','ace'],6);vwSay(V,'ACE! '+vwTeam(V,e.side)+' menghabisi seluruh tim lawan!',e.side===my?'good':'bad');
     vwSay(V,'Ini waktunya push lane dan ambil objektif tanpa gangguan.');
   }else if(e.type==='turtle'){
-    sfxEvent('turtle');V.tur[e.side]++;vwSay(V,vwTeam(V,e.side)+' mengambil Turtle. Gold tambahan untuk seluruh tim.',e.side===my?'good':'bad');
+    sfxSide('turtle',e.side===my,2);V.tur[e.side]++;vwSay(V,vwTeam(V,e.side)+' mengambil Turtle. Gold tambahan untuk seluruh tim.',e.side===my?'good':'bad');
   }else if(e.type==='lord'){
-    sfxEvent('lord');V.lord[e.side]++;vwSay(V,'LORD diambil '+vwTeam(V,e.side)+'! Mereka siap mendorong lane bersama minion kuat.',e.side===my?'good':'bad');
+    sfxSide('lord',e.side===my,3);V.lord[e.side]++;vwSay(V,'LORD diambil '+vwTeam(V,e.side)+'! Mereka siap mendorong lane bersama minion kuat.',e.side===my?'good':'bad');
     vwSay(V,'Objektif besar. Lawan harus bertahan atau kehilangan tower beruntun.');
   }else if(e.type==='tower'){
-    sfxEvent('tower');V.twd[e.vs+e.ln+e.idx]=1;V.twr[1-e.vs]++;
+    sfxEvent((1-e.vs)===my?['a-destturret','destturret']:['a-turretdest','turretdest'],2);V.twd[e.vs+e.ln+e.idx]=1;V.twr[1-e.vs]++;
     vwSay(V,vwTeam(V,1-e.vs)+' menghancurkan tower '+VW_LN[e.ln]+(e.idx===0?' terluar':e.idx===1?' kedua':' terakhir')+'.',(1-e.vs)===my?'good':'bad');
   }else if(e.type==='end'){
-    var w=e.side;V.endSide=w;sfxEvent(w===my?'victory':'defeat');
+    var w=e.side;V.endSide=w;sfxEvent(w===my?'victory':'defeat',7);
     vwSay(V,'GAME! '+vwTeam(V,w)+' menghancurkan base lawan di menit '+res.dur+'!',w===my?'good':'bad');
     vwSay(V,'MVP kemungkinan jatuh ke '+res.mvp+'.');
   }
@@ -1904,7 +1922,7 @@ function vwLoop(ts){
   if(!root){V.raf=0;return;}
   if(V.root!==root)vwBind(V,root);
   var t=ts/1000,dt=Math.min(.1,V.last?t-V.last:0);V.last=t;
-  if(!V.done)V.el+=dt*(ui.vwSp||1);
+  if(!V.done&&!ui.vwPause)V.el+=dt*(ui.vwSp||1);
   var g=Math.min(V.T,V.el*V.T/V.real);
   while(V.idx<V.ev.length&&V.ev[V.idx].t<=g){V.g=V.ev[V.idx].t;vwApply(V,V.ev[V.idx],V.g);V.idx++;}V.g=g;
   vwFrame(V,g,dt||.016);vwHud(V,g);
@@ -1914,7 +1932,7 @@ function vwLoop(ts){
 function vwBoot(){var V=ui.vw;if(V&&!V.raf){V.last=0;V.raf=requestAnimationFrame(vwLoop);}}
 function vwSkip(){
   var V=ui.vw;if(!V)return;
-  V.el=V.real*1.001;
+  V.skipping=true;V.el=V.real*1.001;
 }
 function castHistoryHTML(L){
   var C=L.casts||{},ks=Object.keys(C).sort(function(a,b){return b-a;});
@@ -1926,7 +1944,7 @@ function castHistoryHTML(L){
 }
 function watchView(){
   var L=ui.live,res=L.gamesLog[L.gamesLog.length-1],t=myTeam(),opp=tm(L.oppId);
-  if(!ui.vw||ui.vw.key!==res.blueId+res.redId+res.dur+res.k[0]+'g'+L.gameNum){if(ui.vw&&ui.vw.raf)cancelAnimationFrame(ui.vw.raf);ui.vw=vwBuild(res,S.teamId);ui.vw.key=res.blueId+res.redId+res.dur+res.k[0]+'g'+L.gameNum;}
+  if(!ui.vw||ui.vw.key!==res.blueId+res.redId+res.dur+res.k[0]+'g'+L.gameNum){if(ui.vw&&ui.vw.raf)cancelAnimationFrame(ui.vw.raf);ui.vwSp=1;ui.vwPause=false;ui.vw=vwBuild(res,S.teamId);ui.vw.key=res.blueId+res.redId+res.dur+res.k[0]+'g'+L.gameNum;}
   var V=ui.vw;V.root=null;V.sig=null;
   setTimeout(vwBoot,0);
   var sp=[1,2,4].map(function(x){return '<button class="chip" data-act="vwspeed" data-k="'+x+'" aria-pressed="'+((ui.vwSp||1)===x)+'">x'+x+'</button>';}).join('');
@@ -1934,7 +1952,7 @@ function watchView(){
     '<section class="panel vw" id="vw"><div class="vwtop"><div class="vwtm mine"><b>'+esc(t.tag)+'</b><span class="vwk0 num">0</span></div><div class="vwmid"><span class="vwclock num">00:00</span><div class="vwgb"><i class="vwgold"></i></div><small class="vwgoldt">+0.0k gold</small></div><div class="vwtm foe"><span class="vwk1 num">0</span><b>'+esc(opp.tag)+'</b></div></div>'+
     '<div class="vwmap"><img src="assets/map.jpg" alt="Peta pertandingan" class="vwimg"><div class="vwlayer"></div><div class="vwend" hidden><b></b><button class="btn pri" data-act="vwdone">Lihat hasil</button></div></div>'+
     '<div class="vwinfo note"></div>'+
-    '<div class="btnrow vwctl">'+sp+'<button class="btn" data-act="vwskip">Lewati ke akhir</button></div>'+
+    '<div class="btnrow vwctl">'+sp+'<button class="btn" data-act="vwpause">'+(ui.vwPause?'Lanjut':'Jeda')+'</button><button class="btn" data-act="vwskip">Lewati ke akhir</button></div>'+
     '<div class="vwcast"></div><div class="vwboard"></div></section>';
 }
 
@@ -3059,6 +3077,7 @@ function act(el,e){
       break;
     case 'sndtoggle':SND.on=!SND.on;sndSave();if(SND.on)SFXUI.ok();renderView();break;
     case 'vwspeed':ui.vwSp=+k;renderView();break;
+    case 'vwpause':ui.vwPause=!ui.vwPause;renderView();break;
     case 'vwskip':vwSkip();break;
     case 'vwdone':if(ui.live){if(ui.vw){var CL=ui.live.casts||(ui.live.casts={});CL[ui.live.gameNum]=ui.vw.log||[];}if(ui.vw&&ui.vw.raf)cancelAnimationFrame(ui.vw.raf);ui.vw=null;ui.live.phase='result';renderView();window.scrollTo(0,0);}break;
     case 'nextgameprep':
