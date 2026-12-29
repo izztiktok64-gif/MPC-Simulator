@@ -1947,12 +1947,11 @@ function watchView(){
   if(!ui.vw||ui.vw.key!==res.blueId+res.redId+res.dur+res.k[0]+'g'+L.gameNum){if(ui.vw&&ui.vw.raf)cancelAnimationFrame(ui.vw.raf);ui.vwSp=1;ui.vwPause=false;ui.vw=vwBuild(res,S.teamId);ui.vw.key=res.blueId+res.redId+res.dur+res.k[0]+'g'+L.gameNum;}
   var V=ui.vw;V.root=null;V.sig=null;
   setTimeout(vwBoot,0);
-  var sp=[1,2,4].map(function(x){return '<button class="chip" data-act="vwspeed" data-k="'+x+'" aria-pressed="'+((ui.vwSp||1)===x)+'">x'+x+'</button>';}).join('');
   return '<div class="vhead"><h2>Game '+L.gameNum+' sedang berlangsung</h2><p>Kamu hanya bisa menonton. Hero hijau adalah timmu, hero merah adalah lawan.</p></div>'+
     '<section class="panel vw" id="vw"><div class="vwtop"><div class="vwtm mine"><b>'+esc(t.tag)+'</b><span class="vwk0 num">0</span></div><div class="vwmid"><span class="vwclock num">00:00</span><div class="vwgb"><i class="vwgold"></i></div><small class="vwgoldt">+0.0k gold</small></div><div class="vwtm foe"><span class="vwk1 num">0</span><b>'+esc(opp.tag)+'</b></div></div>'+
     '<div class="vwmap"><img src="assets/map.jpg" alt="Peta pertandingan" class="vwimg"><div class="vwlayer"></div><div class="vwend" hidden><b></b><button class="btn pri" data-act="vwdone">Lihat hasil</button></div></div>'+
     '<div class="vwinfo note"></div>'+
-    '<div class="btnrow vwctl">'+sp+'<button class="btn" data-act="vwpause">'+(ui.vwPause?'Lanjut':'Jeda')+'</button><button class="btn" data-act="vwskip">Lewati ke akhir</button></div>'+
+    '<div class="btnrow vwctl">'+'<button class="btn" data-act="vwskip">Lewati ke akhir</button></div>'+
     '<div class="vwcast"></div><div class="vwboard"></div></section>';
 }
 
