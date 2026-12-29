@@ -119,6 +119,9 @@ h1,h2,h3{font-family:var(--f-head);font-weight:600;margin:0;letter-spacing:.02em
 .vwmsg{display:grid;grid-template-columns:76px 1fr;gap:8px;font-size:13px;padding:6px 8px;border-radius:7px;background:var(--panel-2);border-left:3px solid var(--line-2)}
 .vwmsg b{font-size:11.5px;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}.vwmsg.c1 b{color:var(--warn)}
 .vwmsg.good{border-left-color:var(--good)}.vwmsg.bad{border-left-color:var(--bad)}
+.castlog{margin-bottom:8px}.castlog>summary{cursor:pointer;font-weight:600;padding:6px 0}
+.castscroll .vwmsg{grid-template-columns:1fr;gap:2px}
+.castscroll{max-height:320px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;padding-right:4px}
 .vwboard{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
 .vwcol{display:flex;flex-direction:column;gap:5px}
 .vwcol.mine .vwrow{border-left:3px solid var(--good)}.vwcol.foe .vwrow{border-left:3px solid var(--bad)}
@@ -1709,7 +1712,7 @@ function vwBuild(res,myId){
 }
 function vwName(V,h){return V.H[h].player;}
 function vwTeam(V,si){var t=tm(si===0?V.res.blueId:V.res.redId);return t?t.name:(si===0?'Blue':'Red');}
-function vwSay(V,txt,cls){V.msgs.unshift({c:V.ci%2,tx:txt,cls:cls||''});V.ci++;if(V.msgs.length>30)V.msgs.pop();V.dirty=true;}
+function vwSay(V,txt,cls){V.msgs.unshift({c:V.ci%2,tx:txt,cls:cls||''});(V.log=V.log||[]).push({c:V.ci%2,tx:txt,cls:cls||'',t:Math.floor(V.g||0)});V.ci++;if(V.msgs.length>30)V.msgs.pop();V.dirty=true;}
 function vwPickLine(a,seed){return a[seed%a.length];}
 function vwApply(V,e,g){
   var H=V.H,res=V.res,my=V.mySi;
@@ -1827,7 +1830,7 @@ function vwLoop(ts){
   var t=ts/1000,dt=Math.min(.1,V.last?t-V.last:0);V.last=t;
   if(!V.done)V.el+=dt*(ui.vwSp||1);
   var g=Math.min(V.T,V.el*V.T/V.real);
-  while(V.idx<V.ev.length&&V.ev[V.idx].t<=g){vwApply(V,V.ev[V.idx],g);V.idx++;}
+  while(V.idx<V.ev.length&&V.ev[V.idx].t<=g){V.g=V.ev[V.idx].t;vwApply(V,V.ev[V.idx],V.g);V.idx++;}V.g=g;
   vwFrame(V,g,dt||.016);vwHud(V,g);
   if(g>=V.T&&!V.done){V.done=true;V.hudEls.end.hidden=false;V.hudEls.end.querySelector('b').textContent=(V.endSide===V.mySi?'MENANG':'KALAH');V.hudEls.end.classList.add(V.endSide===V.mySi?'win':'lose');var sk=V.root.querySelector('[data-act=vwskip]');if(sk)sk.hidden=true;}
   V.raf=requestAnimationFrame(vwLoop);
@@ -1836,6 +1839,14 @@ function vwBoot(){var V=ui.vw;if(V&&!V.raf){V.last=0;V.raf=requestAnimationFrame
 function vwSkip(){
   var V=ui.vw;if(!V)return;
   V.el=V.real*1.001;
+}
+function castHistoryHTML(L){
+  var C=L.casts||{},ks=Object.keys(C).sort(function(a,b){return b-a;});
+  if(!ks.length)return '';
+  return '<section class="panel" style="margin-top:14px"><h3>Riwayat komentator</h3><div class="pb">'+ks.map(function(g,i){
+    var lines=C[g].map(function(x){var m=Math.floor(x.t/60),s=x.t%60;return '<div class="vwmsg c'+x.c+' '+x.cls+'"><b>'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s+' · '+VW_CAST[x.c]+'</b><span>'+esc(x.tx)+'</span></div>';}).join('');
+    return '<details class="castlog"'+(i===0?' open':'')+'><summary>Game '+g+' · '+C[g].length+' komentar</summary><div class="castscroll">'+lines+'</div></details>';
+  }).join('')+'</div></section>';
 }
 function watchView(){
   var L=ui.live,res=L.gamesLog[L.gamesLog.length-1],t=myTeam(),opp=tm(L.oppId);
@@ -2012,7 +2023,7 @@ function liveDraftView(){
       '<p class="mut">Skor Kill: <b>'+lastG.k[0]+' - '+lastG.k[1]+'</b> · Durasi: <b>'+lastG.dur+' menit</b> · Selisih Gold: <b>+'+lastG.g+'k</b> · MVP: <b style="color:var(--warn)">'+esc(lastG.mvp)+'</b></p>'+
       '<p class="note">Keunggulan Fase: '+lastG.ph.map(function(p){return p[0]+' ('+(p[1]>0?blueT.tag:redT.tag)+')';}).join(' · ')+' · Turtle '+lastG.t[0]+'-'+lastG.t[1]+' · Lord '+lastG.l[0]+'-'+lastG.l[1]+(lastG.ev&&lastG.ev.length?' · Faktor: '+lastG.ev.map(function(e){return (e[0]==='a'?blueT.tag:redT.tag)+' '+e[1];}).join(', '):'')+'</p>'+
       '<div class="btnrow" style="margin-top:14px">'+nextActionBtn+'</div>'+
-      '</div></section>';
+      '</div></section>'+castHistoryHTML(L);
   }
 
   var isDone=L.step>=DRAFT_SEQ.length,cur=isDone?null:DRAFT_SEQ[L.step],myTurn=!isDone&&cur.side===mySide,used=usedHeroesMap(L);
@@ -2969,7 +2980,7 @@ function act(el,e){
       break;
     case 'vwspeed':ui.vwSp=+k;renderView();break;
     case 'vwskip':vwSkip();break;
-    case 'vwdone':if(ui.live){if(ui.vw&&ui.vw.raf)cancelAnimationFrame(ui.vw.raf);ui.vw=null;ui.live.phase='result';renderView();window.scrollTo(0,0);}break;
+    case 'vwdone':if(ui.live){if(ui.vw){var CL=ui.live.casts||(ui.live.casts={});CL[ui.live.gameNum]=ui.vw.log||[];}if(ui.vw&&ui.vw.raf)cancelAnimationFrame(ui.vw.raf);ui.vw=null;ui.live.phase='result';renderView();window.scrollTo(0,0);}break;
     case 'nextgameprep':
       if(ui.live){ui.live.gameNum++;ui.live.phase='prep';renderView();window.scrollTo(0,0);}
       break;
