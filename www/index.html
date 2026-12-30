@@ -1217,7 +1217,7 @@ function marketModal(id){
     '<dl class="kv"><dt>Harga permintaan</dt><dd>'+rpExact(ask)+'</dd><dt>Nilai pasar</dt><dd>'+rp(pVal(p))+'</dd><dt>Gaji</dt><dd>'+rp(p.salary)+'/bln</dd><dt>Minat</dt><dd><span class="pill '+mi[1]+'">'+mi[0]+'</span></dd></dl><div class="fld" style="margin-top:10px"><label for="offer">Tawaranmu (rupiah)</label><input id="offer" type="number" inputmode="numeric" step="1000" min="1000000" value="'+Math.round(ask*1000000)+'" style="width:100%"><small class="note">Nominal detail diperbolehkan, contoh Rp 15.550.000 atau Rp 15.987.000.</small></div><div class="btnrow" style="margin-top:10px"><button class="btn pri" data-act="bid" data-id="'+p.id+'">Ajukan tawaran</button><button class="btn" data-act="loanin" data-id="'+p.id+'">Pinjam '+rp(loanFee(p))+'</button></div><p class="note">Pinjam: sampai akhir musim, kamu menanggung gaji, lalu pemain kembali ke tim asal.</p>';
   openModal(
    '<div class="mh">'+(t?badge(t):'<span class="badge" style="--c:#5d6b7e">FA</span>')+'<div><h3>'+esc(p.name)+'</h3><div class="sub">'+rolePill(p.role)+'<span>'+(t?esc(t.name):'Free agent')+'</span><span>Usia '+p.age+'</span><span>Region '+regName(p.reg||'ID')+'</span></div></div><button class="x" data-act="close">Tutup</button></div>'+
-   '<div class="mb"><div>'+rankHTML(p,true)+'<div class="big"><div><small>OVR</small><b>'+p.ovr+'</b></div><div><small>POT</small><b class="mut">'+p.pot+'</b></div><div><small>Form</small><b>'+p.form.toFixed(1)+'</b></div></div><h4 style="margin-top:16px">Atribut</h4><dl class="kv">'+attrs+'</dl></div>'+
+   '<div class="mb"><div>'+rankHTML(p,!isFA)+'<div class="big"><div><small>OVR</small><b>'+p.ovr+'</b></div><div><small>POT</small><b class="mut">'+p.pot+'</b></div><div><small>Form</small><b>'+p.form.toFixed(1)+'</b></div></div><h4 style="margin-top:16px">Atribut</h4><dl class="kv">'+attrs+'</dl></div>'+
    '<div><h4>Transaksi</h4>'+deal+'<p id="bidmsg" class="err" role="status" style="margin:10px 0 0"></p><h4 style="margin-top:16px">Hero pool (mastery)</h4><dl class="kv">'+heroes+'</dl></div></div>');
 }
 
@@ -1389,7 +1389,7 @@ function playerModal(id){
   var actionBtn=isMine&&!p.starter?'<button class="btn pri sm" data-act="makestarter_modal" data-id="'+p.id+'">Jadikan Starter '+p.role+'</button>':'';
   openModal(
    '<div class="mh">'+avatar(avFor(p,t),'md')+'<div><h3>'+esc(p.name)+'</h3><div class="sub">'+rolePill(p.role)+'<span>'+esc(t.name)+'</span>'+playerNation(p)+'<span>Usia '+p.age+'</span><span>'+(p.starter?'★ Starter':'Cadangan')+'</span>'+actionBtn+'</div></div><button class="x" data-act="close">Tutup</button></div>'+
-   '<div class="mb"><div>'+rankHTML(p,!isFA)+'<div class="big"><div><small>OVR</small><b>'+p.ovr+'</b></div><div><small>POT</small><b class="mut">'+p.pot+'</b></div><div><small>Form</small><b>'+p.form.toFixed(1)+'</b></div></div>'+
+   '<div class="mb"><div>'+rankHTML(p,!!t)+'<div class="big"><div><small>OVR</small><b>'+p.ovr+'</b></div><div><small>POT</small><b class="mut">'+p.pot+'</b></div><div><small>Form</small><b>'+p.form.toFixed(1)+'</b></div></div>'+
    '<h4 style="margin-top:16px">Atribut</h4><dl class="kv">'+attrs+'</dl></div>'+
    '<div><h4>Hero pool (mastery)</h4><dl class="kv">'+heroes+'</dl>'+
    '<h4 style="margin-top:16px">Kontrak</h4><dl class="kv"><dt>Gaji</dt><dd>'+rp(p.salary)+'/bln</dd><dt>Berakhir</dt><dd>'+(seasonYear(S)+p.contract-1)+'</dd><dt>Morale</dt><dd><span class="pill '+m[1]+'">'+m[0]+' · '+p.morale+'</span></dd></dl></div>'+
