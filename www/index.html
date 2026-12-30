@@ -99,6 +99,11 @@ h1,h2,h3{font-family:var(--f-head);font-weight:600;margin:0;letter-spacing:.02em
 .vwh{--ts:clamp(20px,5.6vw,34px);width:var(--ts);height:var(--ts);margin:calc(var(--ts)/-2) 0 0 calc(var(--ts)/-2);border-radius:50%;border:3px solid;background:#1c2530;display:grid;place-items:center;font:700 10px var(--f-head);color:#fff;overflow:hidden;z-index:5;box-shadow:0 2px 6px #0009}
 .vwh.mine{border-color:var(--good)}.vwh.foe{border-color:var(--bad)}
 .vwh.dead{filter:grayscale(1) brightness(.6);opacity:.65}
+.rankbox{display:flex;align-items:center;gap:14px;margin-bottom:14px;padding:10px 12px;border:1px solid var(--line,#2a3140);border-radius:12px;background:rgba(255,255,255,.04)}
+.rankbox .rk{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.rankbox small{display:block;color:var(--mut,#8b93a5);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.rankbox b{display:block;font-size:17px;margin:1px 0 4px}
+.rkst{display:flex;align-items:center;gap:5px}.rkst img{width:20px;height:20px;object-fit:contain}.rkst i{font-style:normal;font-weight:700;font-size:16px}
 .vwt,.vwbase{transform:translate(-50%,-58%);z-index:2;line-height:0;pointer-events:none}
 .vwt{width:4%}.vwbase{width:9.5%}
 .vwt img,.vwbase img{width:100%;height:auto;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
@@ -1195,7 +1200,7 @@ function marketModal(id){
     '<dl class="kv"><dt>Harga permintaan</dt><dd>'+rpExact(ask)+'</dd><dt>Nilai pasar</dt><dd>'+rp(pVal(p))+'</dd><dt>Gaji</dt><dd>'+rp(p.salary)+'/bln</dd><dt>Minat</dt><dd><span class="pill '+mi[1]+'">'+mi[0]+'</span></dd></dl><div class="fld" style="margin-top:10px"><label for="offer">Tawaranmu (rupiah)</label><input id="offer" type="number" inputmode="numeric" step="1000" min="1000000" value="'+Math.round(ask*1000000)+'" style="width:100%"><small class="note">Nominal detail diperbolehkan, contoh Rp 15.550.000 atau Rp 15.987.000.</small></div><div class="btnrow" style="margin-top:10px"><button class="btn pri" data-act="bid" data-id="'+p.id+'">Ajukan tawaran</button><button class="btn" data-act="loanin" data-id="'+p.id+'">Pinjam '+rp(loanFee(p))+'</button></div><p class="note">Pinjam: sampai akhir musim, kamu menanggung gaji, lalu pemain kembali ke tim asal.</p>';
   openModal(
    '<div class="mh">'+(t?badge(t):'<span class="badge" style="--c:#5d6b7e">FA</span>')+'<div><h3>'+esc(p.name)+'</h3><div class="sub">'+rolePill(p.role)+'<span>'+(t?esc(t.name):'Free agent')+'</span><span>Usia '+p.age+'</span><span>Region '+regName(p.reg||'ID')+'</span></div></div><button class="x" data-act="close">Tutup</button></div>'+
-   '<div class="mb"><div><div class="big"><div><small>OVR</small><b>'+p.ovr+'</b></div><div><small>POT</small><b class="mut">'+p.pot+'</b></div><div><small>Form</small><b>'+p.form.toFixed(1)+'</b></div></div><h4 style="margin-top:16px">Atribut</h4><dl class="kv">'+attrs+'</dl></div>'+
+   '<div class="mb"><div>'+rankHTML(p)+'<div class="big"><div><small>OVR</small><b>'+p.ovr+'</b></div><div><small>POT</small><b class="mut">'+p.pot+'</b></div><div><small>Form</small><b>'+p.form.toFixed(1)+'</b></div></div><h4 style="margin-top:16px">Atribut</h4><dl class="kv">'+attrs+'</dl></div>'+
    '<div><h4>Transaksi</h4>'+deal+'<p id="bidmsg" class="err" role="status" style="margin:10px 0 0"></p><h4 style="margin-top:16px">Hero pool (mastery)</h4><dl class="kv">'+heroes+'</dl></div></div>');
 }
 
@@ -1338,6 +1343,16 @@ function playerNation(p){
   var code=(p&&p.reg)||'ID',n=PLAYER_NATIONS[code]||PLAYER_NATIONS.ID;
   return '<span class="player-nation"><span class="player-flag" aria-label="Bendera '+esc(n.name)+'">'+n.flag+'</span><span>'+esc(n.name)+'</span></span>';
 }
+function rankInfo(p){
+  var h=0,k=String(p.id);for(var i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;
+  var st=Math.max(0,Math.round((p.ovr-50)*3.2+(h%21-10)));
+  var t=st>=100?['Mythic Immortal','immo']:st>=50?['Mythic Glory','glory']:st>=25?['Mythic Honor','honor']:['Mythic','romawi'];
+  return {st:st,name:t[0],img:t[1]};
+}
+function rankHTML(p){
+  var r=rankInfo(p);
+  return '<div class="rankbox"><img class="rk" alt="'+r.name+'" src="assets/rank/'+r.img+'.png"><div><small>Rank Player</small><b>'+r.name+'</b><span class="rkst"><img alt="" src="assets/rank/stars.png"><i class="num">'+r.st+'</i></span></div></div>';
+}
 function playerModal(id){
   var f=findPlayer(id);if(!f)return;
   var p=f.p,t=f.t,m=moraleInfo(p.morale);
@@ -1351,7 +1366,7 @@ function playerModal(id){
   var actionBtn=isMine&&!p.starter?'<button class="btn pri sm" data-act="makestarter_modal" data-id="'+p.id+'">Jadikan Starter '+p.role+'</button>':'';
   openModal(
    '<div class="mh">'+avatar(avFor(p,t),'md')+'<div><h3>'+esc(p.name)+'</h3><div class="sub">'+rolePill(p.role)+'<span>'+esc(t.name)+'</span>'+playerNation(p)+'<span>Usia '+p.age+'</span><span>'+(p.starter?'★ Starter':'Cadangan')+'</span>'+actionBtn+'</div></div><button class="x" data-act="close">Tutup</button></div>'+
-   '<div class="mb"><div><div class="big"><div><small>OVR</small><b>'+p.ovr+'</b></div><div><small>POT</small><b class="mut">'+p.pot+'</b></div><div><small>Form</small><b>'+p.form.toFixed(1)+'</b></div></div>'+
+   '<div class="mb"><div>'+rankHTML(p)+'<div class="big"><div><small>OVR</small><b>'+p.ovr+'</b></div><div><small>POT</small><b class="mut">'+p.pot+'</b></div><div><small>Form</small><b>'+p.form.toFixed(1)+'</b></div></div>'+
    '<h4 style="margin-top:16px">Atribut</h4><dl class="kv">'+attrs+'</dl></div>'+
    '<div><h4>Hero pool (mastery)</h4><dl class="kv">'+heroes+'</dl>'+
    '<h4 style="margin-top:16px">Kontrak</h4><dl class="kv"><dt>Gaji</dt><dd>'+rp(p.salary)+'/bln</dd><dt>Berakhir</dt><dd>'+(seasonYear(S)+p.contract-1)+'</dd><dt>Morale</dt><dd><span class="pill '+m[1]+'">'+m[0]+' · '+p.morale+'</span></dd></dl></div>'+
@@ -1709,7 +1724,7 @@ function sndFirst(list,cb,i){
 /* Prioritas: angka lebih besar memotong yang lebih kecil. Kill biasa tidak memotong pengumuman. */
 function sfxEvent(list,pri){
   if(!SND.on||SND.vol<=0)return;
-  if(ui.vw&&ui.vw.skipping&&pri<7)return;
+  if(pri<7)return;
   if(typeof list==='string')list=[list];
   if(SND.ann&&!SND.ann.ended&&!SND.ann.paused){if(pri<=SND.annPri)return;try{SND.ann.pause();}catch(e){}}
   sndFirst(list,function(url){
@@ -1765,7 +1780,7 @@ function vwBuild(res,myId){
   var nF=K?clamp(Math.round(K/2.4),1,Math.min(K,14)):0,sizes=[];
   for(var f=0;f<nF;f++)sizes.push(1);
   for(var r=K-nF;r>0;r--)sizes[Math.min(nF-1,Math.floor(Math.pow(rng(),.7)*nF))]++;
-  var prevEnd=-1e9,real=T,gap=3.2,t0=135,t1=T-50,bi=0,firstBlood=true,lastK={},streak={};
+  var prevEnd=-1e9,real=clamp(Math.max(14+res.dur*1.25+K*3,3.7*K*T/(T-70)),24,130),gap=Math.max(2.5,2.4*T/real),t0=135,t1=T-50,bi=0,firstBlood=true,lastK={},streak={};
   var tfs=[],dd=[];
   for(var u=0;u<nF;u++){tfs.push(t0+(t1-t0)*(u+.25+.5*rng())/nF);dd.push((sizes[u]-1)*gap*1.4);}
   for(var u2=0;u2<nF;u2++){if(u2)tfs[u2]=Math.max(tfs[u2],tfs[u2-1]+dd[u2-1]+gap*1.2);}
@@ -1964,7 +1979,7 @@ function vwHud(V,g){
 function vwFrame(V,g,dt){
   var now=performance.now();
   V.H.forEach(function(h){
-    var tg=vwTarget(V,h,g),sp=tg.dead?150:(tg.sp||36),dx=tg.p[0]-h.pos[0],dy=tg.p[1]-h.pos[1],dd2=Math.hypot(dx,dy),st=sp*dt;
+    var tg=vwTarget(V,h,g),sp=tg.dead?150:(tg.sp||36),dx=tg.p[0]-h.pos[0],dy=tg.p[1]-h.pos[1],dd2=Math.hypot(dx,dy),st=sp*dt*(V.T/V.real)*(ui.vwSp||1);
     if(dd2>st){h.pos[0]+=dx/dd2*st;h.pos[1]+=dy/dd2*st;}else{h.pos[0]=tg.p[0];h.pos[1]=tg.p[1];}
     var el=h.el;if(!el)return;
     el.style.left=(h.pos[0]/5.55)+'%';el.style.top=(h.pos[1]/3.15)+'%';
@@ -2009,6 +2024,7 @@ function castHistoryHTML(L){
   }).join('')+'</div></section>';
 }
 function watchView(){
+  var sp=[1,2,4].map(function(x){return '<button class="chip" data-act="vwspeed" data-k="'+x+'" aria-pressed="'+((ui.vwSp||1)===x)+'">x'+x+'</button>';}).join('');
   var L=ui.live,res=L.gamesLog[L.gamesLog.length-1],t=myTeam(),opp=tm(L.oppId);
   if(!ui.vw||ui.vw.key!==res.blueId+res.redId+res.dur+res.k[0]+'g'+L.gameNum){if(ui.vw&&ui.vw.raf)cancelAnimationFrame(ui.vw.raf);ui.vwSp=1;ui.vwPause=false;ui.vw=vwBuild(res,S.teamId);ui.vw.key=res.blueId+res.redId+res.dur+res.k[0]+'g'+L.gameNum;}
   var V=ui.vw;V.root=null;V.sig=null;
@@ -2017,7 +2033,7 @@ function watchView(){
     '<section class="panel vw" id="vw"><div class="vwtop"><div class="vwtm mine"><b>'+esc(t.tag)+'</b><span class="vwk0 num">0</span></div><div class="vwmid"><span class="vwclock num">00:00</span><div class="vwgb"><i class="vwgold"></i></div><small class="vwgoldt">+0.0k gold</small></div><div class="vwtm foe"><span class="vwk1 num">0</span><b>'+esc(opp.tag)+'</b></div></div>'+
     '<div class="vwmap"><img src="assets/map.jpg" alt="Peta pertandingan" class="vwimg"><div class="vwlayer"></div><div class="vwend" hidden><b></b><button class="btn pri" data-act="vwdone">Lihat hasil</button></div></div>'+
     '<div class="vwinfo note"></div>'+
-    '<div class="btnrow vwctl">'+'<button class="btn" data-act="vwskip">Lewati ke akhir</button></div>'+
+    '<div class="btnrow vwctl">'+sp+'<button class="btn" data-act="vwskip">Lewati ke akhir</button></div>'+
     '<div class="vwcast"></div><div class="vwboard"></div></section>';
 }
 
