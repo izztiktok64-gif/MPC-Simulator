@@ -662,7 +662,7 @@ var TEAM_DEF=[
   {id:'rrq',name:'RRX Hoshe',tag:'RRX',color:'#f2b33d',p:62},
   {id:'onk',name:'ONIX Esports',tag:'ONX',color:'#ff8a3d',p:82},
   {id:'evz',name:'EBOZ Legends',tag:'EBZ',color:'#ef5b5b',p:72},
-  {id:'alt',name:'Alter Ega',tag:'ALT',color:'#a78bfa',p:66},
+  {id:'alt',name:'Altar Ega',tag:'ALT',color:'#a78bfa',p:66},
   {id:'bgt',name:'Bogetron Alfa',tag:'BGT',color:'#38bdf8',p:84},
   {id:'gkf',name:'Geekd Fan',tag:'GKF',color:'#3ecf8e',p:78},
   {id:'dwu',name:'Dewo United',tag:'DWO',color:'#f472b6',p:70},
@@ -716,7 +716,7 @@ function genPlayer(rng,team,role,starter,used,idx,pool,nm){
     a[k]=clamp(Math.round(v),3,20);
   });
   var name=nm;
-  if(!name){do{name=pool.length?pool.pop():('Pemain'+(idx+100));}while(used[name]);}
+  if(!name){var gtry=0;do{name=pool.length?pool.pop():('Pemain'+(idx+100)+(gtry++));}while(used[name]);}
   used[name]=1;
   var age=17+Math.floor(rng()*12);
   var ovr=ovrOf(role,a);
@@ -1090,7 +1090,7 @@ function fixLineup(t){
   });
 }
 function trLog(txt){S.tr.log.unshift('Pekan '+Math.min(S.lg.week+1,S.lg.fx.length)+': '+txt);S.tr.log=S.tr.log.slice(0,24);}
-function trBlock(){return ui.live?'Selesaikan pertandingan yang sedang berjalan dulu.':(!winOpen()?'Bursa transfer tutup. Buka: sebelum musim, pekan 10-11, dan setelah musim reguler.':'');}
+function trBlock(){return (S.intl&&S.intl.cur)?'Bursa transfer ditutup selama turnamen '+INTL_INFO[S.intl.cur.k].name+' berlangsung.':ui.live?'Selesaikan pertandingan yang sedang berjalan dulu.':(!winOpen()?'Bursa transfer tutup. Buka: sebelum musim, pekan 10-11, dan setelah musim reguler.':'');}
 function roleCount(t,role){return t.players.filter(function(p){return p.role===role;}).length;}
 function toFA(p){p.starter=false;p.contract=0;S.tr.fa.push(p);}
 function findAny(id){
@@ -1451,14 +1451,14 @@ var DRAFT_SEQ=(function(){
     return {side:side,type:ty,idx:i,label:(side==='blue'?'Blue ':'Red ')+(ty==='ban'?'Ban ':'Pick ')+(i+1)};});
 })();
 
-function startLiveMatch(oppId, isHome){
+function startLiveMatch(oppId, isHome, intl){
   var myId=S.teamId;
   // Game 1: Home = Blue, Away = Red. Game 2: tukar side. Game 3: undian/kembali ke Home=Blue.
   var blueId=isHome?myId:oppId;
   var redId=isHome?oppId:myId;
   ui.live={
     oppId:oppId, isHome:isHome,
-    gameNum:1, scoreMy:0, scoreOpp:0, gamesLog:[],
+    gameNum:1, scoreMy:0, scoreOpp:0, gamesLog:[], intl:intl||null, need:intl?intl.need:2,
     phase:'prep', // 'prep' (atur lineup sebelum game) | 'draft' (live pick/ban) | 'result' (hasil game)
     blueId:blueId, redId:redId,
     step:0,
@@ -1660,7 +1660,7 @@ function simFromDraft(L){
     mvp:mvpObj.p.name+' ('+HEROES[mvpObj.h].name+')',
     ph:ph,ev:calcTot.ev
   };
-  try{statGame(res,true);}catch(e){}
+  if(!L.intl){try{statGame(res,true);}catch(e){}}
   L.gamesLog.push(res);
   if(res.w===S.teamId)L.scoreMy++; else L.scoreOpp++;
   L.phase='watch';ui.vw=null;
@@ -2096,6 +2096,7 @@ function weekReplayHTML(wk,title){
 function finalizeLiveSeries(){
   var L=ui.live;
   if(!L)return;
+  if(L.intl){finalizeIntlLive();return;}
   var lg=S.lg;
   var mineFix=lg.fx[lg.week].filter(function(f){return f[0]===S.teamId||f[1]===S.teamId;})[0];
   var aId=mineFix[0], bId=mineFix[1];
@@ -2270,7 +2271,7 @@ function liveDraftView(){
 
   if(L.phase==='prep'){
     var nextSide=(L.gameNum%2===1)?(L.isHome?'Blue Side (First Pick)':'Red Side (Last Pick)'):(L.isHome?'Red Side (Last Pick)':'Blue Side (First Pick)');
-    return '<div class="vhead"><h2>Persiapan Game '+L.gameNum+' (Bo3)</h2><p>Skor Series: '+esc(t.tag)+' <b>'+L.scoreMy+' - '+L.scoreOpp+'</b> '+esc(opp.tag)+' · Sisi kamu: <b>'+nextSide+'</b></p></div>'+timerHTML(15)+
+    return '<div class="vhead"><h2>Persiapan Game '+L.gameNum+' (Bo'+(L.need*2-1)+')</h2><p>Skor Series: '+esc(t.tag)+' <b>'+L.scoreMy+' - '+L.scoreOpp+'</b> '+esc(opp.tag)+' · Sisi kamu: <b>'+nextSide+'</b></p></div>'+timerHTML(15)+
       stratHTML()+probHTML(t,opp)+lineupSelectorHTML(t, 'Atur Rotasi Pemain untuk Game '+L.gameNum)+
       '<div class="btnrow"><button class="btn pri" data-act="startdraftgame">Masuk Live Draft Game '+L.gameNum+'</button>'+
       (L.gameNum===1?'<button class="btn" data-act="canceldraft">Batal</button>':'')+'</div>';
@@ -2281,7 +2282,7 @@ function liveDraftView(){
   if(L.phase==='result'){
     var lastG=L.gamesLog[L.gamesLog.length-1];
     var winT=tm(lastG.w);
-    var seriesOver=(L.scoreMy>=2||L.scoreOpp>=2);
+    var seriesOver=(L.scoreMy>=L.need||L.scoreOpp>=L.need);
     var nextActionBtn=seriesOver
       ?'<button class="btn pri" data-act="finishseries">Selesaikan Match & Update Klasemen</button>'
       :'<button class="btn pri" data-act="nextgameprep">Lanjut ke Game '+(L.gameNum+1)+' (Bisa Ganti Pemain)</button>';
@@ -3121,6 +3122,7 @@ function nextSeason(){
 var INTL_DEF={
   MY:[['kpx','Kuala Phoenix','KPX','#f97316',82],['pnc','Penang Corsairs','PNC','#14b8a6',76],['jvg','Johor Vanguard','JVG','#eab308',74],['sbr','Sabah Reign','SBR','#a3e635',70]],
   PH:[['msn','Manila Sentinels','MSN','#3b82f6',83],['cbt','Cebu Tempest','CBT','#06b6d4',77],['dvr','Davao Ronin','DVR','#ef4444',73],['lzk','Luzon Kraken','LZK','#8b5cf6',70]],
+  BR:[['spo','Sao Paulo Onca','SPO','#16a34a',82]],TR:[['ikt','Istanbul Kartal','IKT','#dc2626',80]],JP:[['trj','Tokyo Raijin','TRJ','#e879f9',83]],US:[['txm','Texas Mustang','TXM','#2563eb',79]],
   TH:[['bkn','Bangkok Naga','BKN','#22c55e',84],['sim','Siam Thunder','SIM','#f59e0b',78],['cme','Chiang Mai Ember','CME','#fb7185',74],['pkt','Phuket Tide','PKT','#38bdf8',70]]
 };
 var INTL_INFO={MST:{name:'MST',full:'Mid Season Tournament',n:8,per:2,prize:[2400,1200,600]},MWC:{name:'MWC',full:'MLBB World Championship',n:12,per:3,prize:[4500,2200,1100]}};
@@ -3132,11 +3134,14 @@ function refreshXF(){
 }
 function ensureIntl(){
   if(!S.tr)ensureTransfer();
-  if(!S.xt){
-    var rng=mulberry32((S.seed||1)+777),used={},pool=shuffle(NAMES.slice(),rng);
+  if(!S.xt)S.xt=[];
+  var haveIds={};S.xt.forEach(function(t){haveIds[t.id]=1;});
+  var missing=false;Object.keys(INTL_DEF).forEach(function(rg){INTL_DEF[rg].forEach(function(d){if(!haveIds[d[0]])missing=true;});});
+  if(missing){
+    var rng=mulberry32((S.seed||1)+777+S.xt.length),used={},pool=shuffle(NAMES.concat(NAMES2).concat(NAMES.concat(NAMES2).map(function(n){return n+'ii';})),rng);
     S.teams.forEach(function(t){t.players.forEach(function(p){used[p.name]=1;});});
-    S.xt=[];
-    ['MY','PH','TH'].forEach(function(rg){INTL_DEF[rg].forEach(function(d){
+    S.xt.forEach(function(t){t.players.forEach(function(p){used[p.name]=1;});});
+    Object.keys(INTL_DEF).forEach(function(rg){INTL_DEF[rg].forEach(function(d){if(haveIds[d[0]])return;
       var t={id:d[0],name:d[1],tag:d[2],color:d[3],reg:rg,prestige:d[4]+Math.round((rng()-.5)*4),budget:1000,players:[],exp:'',staff:makeStaff(rng)},idx=0;
       ROLES.forEach(function(r){var q=genPlayer(rng,t,r.k,true,used,idx++,pool);q.reg=rg;t.players.push(q);});
       for(var i=0;i<2;i++){var q=genPlayer(rng,t,ROLES[i*2].k,false,used,idx++,pool);q.reg=rg;t.players.push(q);}
@@ -3149,62 +3154,94 @@ function ensureIntl(){
 function intlKind(){return S.season%2?'MST':'MWC';}
 function intlStr(t){return t.prestige*.6+teamOvr(t)*.4;}
 function intlTeams(kind){
-  var po=S.lg.po,info=INTL_INFO[kind],tb=lgTable(),ids=[po.champ,po.runner];
-  tb.forEach(function(t){if(ids.length<info.per&&ids.indexOf(t.id)<0)ids.push(t.id);});
-  var out=ids.slice(0,info.per).map(tm);
-  ['MY','PH','TH'].forEach(function(rg){S.xt.filter(function(t){return t.reg===rg;}).sort(function(a,b){return b.prestige-a.prestige;}).slice(0,info.per).forEach(function(t){out.push(t);});});
+  var po=S.lg.po,out=[tm(po.champ),tm(po.runner)];
+  ['MY','PH','TH'].forEach(function(rg){S.xt.filter(function(t){return t.reg===rg;}).sort(function(a,b){return b.prestige-a.prestige;}).slice(0,2).forEach(function(t){out.push(t);});});
+  if(kind==='MWC')['BR','TR','JP','US'].forEach(function(rg){var b=S.xt.filter(function(t){return t.reg===rg;}).sort(function(a,b){return b.prestige-a.prestige;})[0];if(b)out.push(b);});
   return out;
 }
-function runIntl(){
-  ensureIntl();var kind=intlKind(),info=INTL_INFO[kind];if(S.intl.done[S.season]||S.lg.stage!=='done')return;
-  var rng=mulberry32(((S.seed||1)*31+S.season*977)>>>0),teams=intlTeams(kind).sort(function(a,b){return intlStr(b)-intlStr(a);}),me=S.teamId;
-  var ids=teams.map(function(t){return t.id;}),size=ids.length<=8?8:16,slots=[];
+function intlRoundName(n){return n===2?'Final':n===4?'Semifinal':n===8?'Perempat final':'Babak 12 besar';}
+function intlStart(){
+  ensureIntl();var kind=intlKind();if(S.intl.done[S.season]||S.intl.cur||S.lg.stage!=='done')return;
+  var teams=intlTeams(kind).sort(function(a,b){return intlStr(b)-intlStr(a);}),ids=teams.map(function(t){return t.id;}),size=ids.length<=8?8:16,slots=[];
   for(var i=0;i<size;i++)slots.push(ids[i]||null);
-  var order=size===8?[0,7,3,4,1,6,2,5]:[0,15,7,8,3,12,4,11,1,14,6,9,2,13,5,10],cur=order.map(function(i){return slots[i];});
-  var rounds=[],out={},semiL=[];
-  while(cur.length>1){
-    var next=[],rm=[],fin=cur.length===2,nm=fin?'Final':cur.length===4?'Semifinal':cur.length===8?'Perempat final':'Babak 12 besar';
-    for(var j=0;j<cur.length;j+=2){
-      var a=cur[j],b=cur[j+1];if(!a||!b){next.push(a||b);continue;}
-      var need=fin?3:2,A=tm(a),B=tm(b),sa=0,sb=0,gs=[];
-      while(sa<need&&sb<need){var r=simGame0(A,B,null,null,rng);gs.push(slimRes(r));if(r.w===a)sa++;else sb++;}
-      var w=sa>sb?a:b,l=sa>sb?b:a;out[l]=nm;if(cur.length===4)semiL.push(l);
-      rm.push({a:a,b:b,sa:sa,sb:sb,g:gs});next.push(w);
-    }
-    rounds.push({name:nm,ms:rm});cur=next;
-  }
-  var champ=cur[0],fm=rounds[rounds.length-1].ms[0],runner=fm.sa>fm.sb?fm.b:fm.a;
-  var third=semiL.sort(function(x,y){return intlStr(tm(y))-intlStr(tm(x));})[0];
-  out[champ]='Juara';out[runner]='Runner-up';
-  var prize={};prize[champ]=info.prize[0];prize[runner]=info.prize[1];if(third)prize[third]=info.prize[2];
-  var mine=ids.indexOf(me)>=0?(out[me]||'Juara'):null;
-  teams.forEach(function(t){t.budget+=(prize[t.id]||150)*(t.id===me?1:0.0)+(t.id===me?0:0);});
-  var myPrize=prize[me]||(mine?150:0);if(mine){myTeam().budget+=myPrize;}
-  S.teams.forEach(function(t){if(t.id!==me&&ids.indexOf(t.id)>=0)t.budget+=prize[t.id]||150;});
-  var ptc=tm(champ);ptc.prestige=clamp(ptc.prestige+(champ===me||S.teams.indexOf(ptc)>=0?2:1),50,95);
-  if(mine){S.fans=clamp((S.fans||50)+(mine==='Juara'?12:mine==='Runner-up'?7:3),0,100);S.conf=clamp(S.conf+(mine==='Juara'?12:mine==='Runner-up'?8:mine==='Semifinal'?4:1),0,100);}
-  S.intl.hist.push({k:kind,n:S.season,teams:ids,champ:champ,runner:runner,third:third,rounds:rounds,out:out,mine:mine,prize:myPrize});
-  while(S.intl.hist.length>6)S.intl.hist.shift();
-  S.intl.hist.forEach(function(h,i){if(i<S.intl.hist.length-2)h.rounds.forEach(function(r){r.ms.forEach(function(m){delete m.g;});});});
-  S.intl.done[S.season]=1;
-  flog(info.name+': '+(mine||'tidak ikut')+(myPrize?' +'+rp(myPrize):''));
-  S.tr.log.unshift(info.name+' selesai. Juara: '+tm(champ).name+'.');
+  var order=size===8?[0,7,3,4,1,6,2,5]:[0,15,7,8,3,12,4,11,1,14,6,9,2,13,5,10];
+  S.intl.cur={k:kind,n:S.season,teams:ids,bracket:order.map(function(i){return slots[i];}),rounds:[],out:{},semiL:[]};
   save();
 }
+function intlPairs(c){var r=[];for(var j=0;j<c.bracket.length;j+=2)r.push([c.bracket[j],c.bracket[j+1]]);return r;}
+function intlMine(c){
+  var me=S.teamId,pr=intlPairs(c);
+  for(var i=0;i<pr.length;i++)if(pr[i][0]&&pr[i][1]&&(pr[i][0]===me||pr[i][1]===me))return {i:i,a:pr[i][0],b:pr[i][1]};
+  return null;
+}
+function intlAlive(c){return c.bracket.indexOf(S.teamId)>=0;}
+/* mainkan satu ronde; userRes = hasil series live timmu {i,sa,sb,g} */
+function intlPlayRound(userRes){
+  var c=S.intl.cur,info=INTL_INFO[c.k],rng=mulberry32(((S.seed||1)*31+c.n*977+c.rounds.length*131)>>>0),pr=intlPairs(c),len=c.bracket.length,fin=len===2,nm=intlRoundName(len),rm=[],next=[];
+  pr.forEach(function(q,idx){
+    var a=q[0],b=q[1];if(!a||!b){next.push(a||b);return;}
+    var m;
+    if(userRes&&userRes.i===idx)m={a:a,b:b,sa:userRes.sa,sb:userRes.sb,g:userRes.g};
+    else{
+      var need=fin?3:2,A=tm(a),B=tm(b),sa=0,sb=0,gs=[];
+      while(sa<need&&sb<need){var r=simGame0(A,B,null,null,rng);gs.push(slimRes(r));if(r.w===a)sa++;else sb++;}
+      m={a:a,b:b,sa:sa,sb:sb,g:gs};
+    }
+    var w=m.sa>m.sb?a:b,l=w===a?b:a;c.out[l]=nm;if(len===4)c.semiL.push(l);
+    rm.push(m);next.push(w);
+  });
+  c.rounds.push({name:nm,ms:rm});c.bracket=next;
+  if(next.length===1)intlFinish();
+  save();
+}
+function intlFinish(){
+  var c=S.intl.cur,info=INTL_INFO[c.k],me=S.teamId,champ=c.bracket[0],fm=c.rounds[c.rounds.length-1].ms[0],runner=fm.sa>fm.sb?fm.b:fm.a;
+  var third=c.semiL.sort(function(x,y){return intlStr(tm(y))-intlStr(tm(x));})[0];
+  c.out[champ]='Juara';c.out[runner]='Runner-up';
+  var prize={};prize[champ]=info.prize[0];prize[runner]=info.prize[1];if(third)prize[third]=info.prize[2];
+  var inIt=c.teams.indexOf(me)>=0,mine=inIt?c.out[me]:null,myPrize=inIt?(prize[me]||150):0;
+  c.teams.forEach(function(id){var t=S.teams.filter(function(x){return x.id===id;})[0];if(t)t.budget+=prize[id]||150;});
+  var ptc=tm(champ);ptc.prestige=clamp(ptc.prestige+2,50,95);
+  if(mine){S.fans=clamp((S.fans||50)+(mine==='Juara'?12:mine==='Runner-up'?7:3),0,100);S.conf=clamp(S.conf+(mine==='Juara'?12:mine==='Runner-up'?8:mine==='Semifinal'?4:1),0,100);}
+  S.intl.hist.push({k:c.k,n:c.n,teams:c.teams,champ:champ,runner:runner,third:third,rounds:c.rounds,out:c.out,mine:mine,prize:myPrize});
+  while(S.intl.hist.length>6)S.intl.hist.shift();
+  S.intl.hist.forEach(function(h,i){if(i<S.intl.hist.length-2)h.rounds.forEach(function(r){r.ms.forEach(function(m){delete m.g;});});});
+  S.intl.done[S.season]=1;S.intl.cur=null;
+  flog(info.name+': '+(mine||'tidak ikut')+(myPrize?' +'+rp(myPrize):''));
+  S.tr.log.unshift(info.name+' selesai. Juara: '+tm(champ).name+'.');
+}
+function finalizeIntlLive(){
+  var L=ui.live,I=L.intl;ui.live=null;
+  var c=S.intl.cur;if(!c)return;
+  var aSide=I.a===S.teamId,sa=aSide?L.scoreMy:L.scoreOpp,sb=aSide?L.scoreOpp:L.scoreMy;
+  intlPlayRound({i:I.i,sa:sa,sb:sb,g:L.gamesLog.map(slimRes)});
+}
 function intlHTML(){
-  ensureIntl();var kind=intlKind(),info=INTL_INFO[kind],L=S.lg,done=S.intl.done[S.season];
+  ensureIntl();var kind=intlKind(),info=INTL_INFO[kind],L=S.lg,done=S.intl.done[S.season],c=S.intl.cur,me=S.teamId;
   if(L.stage!=='done')return '';
-  if(!done){
-    var teams=intlTeams(kind),me=S.teamId,mine=teams.some(function(t){return t.id===me;});
-    return '<section class="panel" style="margin-top:14px"><h3>Turnamen '+info.name+' · '+info.full+'</h3><div class="pb"><p>'+(kind==='MST'?'Setelah season ganjil, ':'Setelah season genap, ')+'juara regional SEA bertemu. '+info.n+' tim ikut: '+info.per+' tim tiap region (Indonesia, Malaysia, Filipina, Thailand). Bracket gugur, Bo3, final Bo5.</p>'+
-      '<div class="chips" style="margin:8px 0">'+teams.map(function(t){return '<span class="pill '+(t.id===me?'p-ok':'')+'" style="display:inline-flex;gap:6px;align-items:center">'+badge(t,true)+esc(t.tag)+'</span>';}).join('')+'</div>'+
-      '<p class="note">'+(mine?'Timmu lolos ke '+info.name+'. Pertandingan disimulasikan otomatis dengan lineup starter saat ini, dan bisa ditonton ulang.':'Timmu tidak lolos ke '+info.name+', tapi kamu tetap bisa menonton turnamennya.')+'</p>'+
-      '<button class="btn pri" data-act="runintl">Mulai '+info.name+'</button></div></section>';
+  function chip(t){return '<span class="pill '+(t.id===me?'p-ok':'')+'" style="display:inline-flex;gap:6px;align-items:center">'+badge(t,true)+esc(t.tag)+'</span>';}
+  if(done){
+    var h=S.intl.hist[S.intl.hist.length-1];return '<section class="panel" style="margin-top:14px"><h3>Hasil '+info.name+'</h3><div class="pb"><p>Juara: <b>'+esc(tm(h.champ).name)+'</b> · '+(h.mine?'Hasil timmu: <b>'+h.mine+'</b>'+(h.prize?' · hadiah '+rp(h.prize):''):'Timmu tidak ikut')+'</p></div></section>'+intlBracket(S.intl.hist.length-1);
   }
-  var h=S.intl.hist[S.intl.hist.length-1];return '<section class="panel" style="margin-top:14px"><h3>Hasil '+info.name+'</h3><div class="pb"><p>Juara: <b>'+esc(tm(h.champ).name)+'</b> · '+(h.mine?'Hasil timmu: <b>'+h.mine+'</b>'+(h.prize?' · hadiah '+rp(h.prize):''):'Timmu tidak ikut')+'</p></div></section>'+intlBracket(S.intl.hist.length-1);
+  if(!c){
+    var teams=intlTeams(kind),mine=teams.some(function(t){return t.id===me;});
+    return '<section class="panel" style="margin-top:14px"><h3>Turnamen '+info.name+' · '+info.full+'</h3><div class="pb"><p>'+(kind==='MST'?'Setelah season ganjil, ':'Setelah season genap, ')+'liga SEA mengirim 2 tim (juara dan runner-up) dari Indonesia, Malaysia, Filipina, Thailand'+(kind==='MWC'?', ditambah 1 tim dari tiap region non-SEA':'')+'. Total '+info.n+' tim. Bracket gugur, Bo3, final Bo5. Satu ronde dimainkan tiap pekan turnamen.</p>'+
+      '<div class="chips" style="margin:8px 0">'+teams.map(chip).join('')+'</div>'+
+      '<p class="note">'+(mine?'Timmu lolos. Di setiap ronde kamu memainkan series live (draft pick dan ban) melawan lawanmu.':'Timmu tidak lolos ke '+info.name+'. Kamu hanya bisa menonton atau melewati pekan turnamen.')+'</p>'+
+      '<button class="btn pri" data-act="intlstart">Mulai '+info.name+'</button></div></section>';
+  }
+  var len=c.bracket.length,alive=intlAlive(c),my=intlMine(c),pr=intlPairs(c);
+  var pair=pr.map(function(q){
+    if(!q[0]||!q[1]){var t=tm(q[0]||q[1]);return '<div class="rpm"><div class="rpt">'+badge(t,true)+' <span>'+esc(t.tag)+'</span><span class="mut">lolos otomatis (bye)</span></div></div>';}
+    var A=tm(q[0]),B=tm(q[1]),mn=q[0]===me||q[1]===me;
+    return '<div class="rpm'+(mn?' me':'')+'"><div class="rpt">'+badge(A,true)+' <span>'+esc(A.tag)+'</span><b class="num">vs</b><span>'+esc(B.tag)+'</span> '+badge(B,true)+'</div></div>';
+  }).join('');
+  var act=my?'<p class="note">Giliranmu bermain di '+intlRoundName(len)+' (Bo'+(len===2?5:3)+').</p><button class="btn pri" data-act="intlplay">Mainkan melawan '+esc(tm(my.a===me?my.b:my.a).name)+'</button>':
+    '<p class="note">'+(alive?'Timmu mendapat bye di ronde ini.':'Timmu '+(c.teams.indexOf(me)>=0?'sudah gugur':'tidak lolos')+', jadi hanya bisa menonton pertandingan atau melewati pekan.')+'</p><button class="btn pri" data-act="intlskip">Lewati pekan turnamen</button>';
+  return '<section class="panel" style="margin-top:14px"><h3>'+info.name+' · '+intlRoundName(len)+'</h3><div class="pb">'+pair+act+'</div></section>'+(c.rounds.length?intlBracket(-1):'');
 }
 function intlBracket(hi){
-  var h=S.intl.hist[hi];if(!h)return '';
+  var h=hi<0?S.intl.cur:S.intl.hist[hi];if(!h)return '';
   var rows=h.rounds.map(function(r,ri){
     return '<h4 style="margin:14px 0 6px">'+r.name+'</h4>'+r.ms.map(function(m,mi){
       var A=tm(m.a),B=tm(m.b),mine=m.a===S.teamId||m.b===S.teamId;
@@ -3347,8 +3384,10 @@ function act(el,e){
     case 'start':startCareer();break;
     case 'nav':go(el.getAttribute('data-v'));break;
     case 'rpplay':{var q=id.split(','),mm=S.lg.rg&&S.lg.rg[q[0]]&&S.lg.rg[q[0]][q[1]],gg=mm&&mm.g[q[2]];if(gg){if(ui.vw&&ui.vw.raf)cancelAnimationFrame(ui.vw.raf);ui.vw=null;ui.replay={res:gg,id:id,n:+q[2]+1,wk:+q[0]};renderView();window.scrollTo(0,0);}break;}
-    case 'runintl':runIntl();renderView();window.scrollTo(0,0);break;
-    case 'rpx':{var q2=id.split(','),hh=S.intl.hist[q2[0]],mm2=hh&&hh.rounds[q2[1]].ms[q2[2]],g2=mm2&&mm2.g&&mm2.g[q2[3]];if(g2){if(ui.vw&&ui.vw.raf)cancelAnimationFrame(ui.vw.raf);ui.vw=null;ui.replay={res:g2,id:'x'+id,n:+q2[3]+1,wk:0,lbl:INTL_INFO[hh.k].name+' · '+hh.rounds[q2[1]].name};renderView();window.scrollTo(0,0);}break;}
+    case 'intlstart':intlStart();renderView();window.scrollTo(0,0);break;
+    case 'intlskip':if(S.intl.cur&&!intlMine(S.intl.cur))intlPlayRound(null);renderView();window.scrollTo(0,0);break;
+    case 'intlplay':{var cc=S.intl.cur,mm0=cc&&intlMine(cc);if(mm0){var opp0=mm0.a===S.teamId?mm0.b:mm0.a;startLiveMatch(opp0,mm0.a===S.teamId,{i:mm0.i,a:mm0.a,b:mm0.b,need:cc.bracket.length===2?3:2});ui.view='match';gameScreen();window.scrollTo(0,0);}break;}
+    case 'rpx':{var q2=id.split(','),hh=+q2[0]<0?S.intl.cur:S.intl.hist[q2[0]],mm2=hh&&hh.rounds[q2[1]].ms[q2[2]],g2=mm2&&mm2.g&&mm2.g[q2[3]];if(g2){if(ui.vw&&ui.vw.raf)cancelAnimationFrame(ui.vw.raf);ui.vw=null;ui.replay={res:g2,id:'x'+id,n:+q2[3]+1,wk:0,lbl:INTL_INFO[hh.k].name+' · '+hh.rounds[q2[1]].name};renderView();window.scrollTo(0,0);}break;}
     case 'rpclose':closeReplay();renderView();break;
     case 'lgtab':ui.lgTab=k;renderView();window.scrollTo(0,0);break;
     case 'staffconsult':ui.staffAdvice=staffAdvice(myTeam());renderView();break;
@@ -3408,7 +3447,7 @@ function act(el,e){
     case 'vwspeed':ui.vwSp=+k;renderView();break;
     case 'vwpause':ui.vwPause=!ui.vwPause;renderView();break;
     case 'vwskip':vwSkip();break;
-    case 'vwdone':crowdStop();if(ui.vw&&ui.vw.res&&!ui.vw.res._kda){try{statKda(ui.vw.res,ui.vw.H.map(function(h){return [h.k,h.d,h.a];}));}catch(e){}}if(ui.live){if(ui.vw){var CL=ui.live.casts||(ui.live.casts={});CL[ui.live.gameNum]=ui.vw.log||[];}if(ui.vw&&ui.vw.raf)cancelAnimationFrame(ui.vw.raf);ui.vw=null;ui.live.phase='result';renderView();window.scrollTo(0,0);}break;
+    case 'vwdone':crowdStop();if(ui.vw&&ui.vw.res&&!ui.vw.res._kda&&!(ui.live&&ui.live.intl)){try{statKda(ui.vw.res,ui.vw.H.map(function(h){return [h.k,h.d,h.a];}));}catch(e){}}if(ui.live){if(ui.vw){var CL=ui.live.casts||(ui.live.casts={});CL[ui.live.gameNum]=ui.vw.log||[];}if(ui.vw&&ui.vw.raf)cancelAnimationFrame(ui.vw.raf);ui.vw=null;ui.live.phase='result';renderView();window.scrollTo(0,0);}break;
     case 'nextgameprep':
       if(ui.live){ui.live.gameNum++;ui.live.phase='prep';renderView();window.scrollTo(0,0);}
       break;
