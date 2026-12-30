@@ -99,6 +99,22 @@ h1,h2,h3{font-family:var(--f-head);font-weight:600;margin:0;letter-spacing:.02em
 .vwh{--ts:clamp(20px,5.6vw,34px);width:var(--ts);height:var(--ts);margin:calc(var(--ts)/-2) 0 0 calc(var(--ts)/-2);border-radius:50%;border:3px solid;background:#1c2530;display:grid;place-items:center;font:700 10px var(--f-head);color:#fff;overflow:hidden;z-index:5;box-shadow:0 2px 6px #0009}
 .vwh.mine{border-color:var(--good)}.vwh.foe{border-color:var(--bad)}
 .vwh.dead{filter:grayscale(1) brightness(.6);opacity:.65}
+.lgtabs{position:sticky;top:0;z-index:5;padding:8px 0;background:var(--bg,#0b0f17);overflow-x:auto;flex-wrap:nowrap}.lgtabs .chip{white-space:nowrap;flex:none;padding:8px 14px}
+.lgtabs .chip[aria-pressed=true]{background:var(--accent);color:#fff;border-color:transparent}
+.sth{text-align:center;font-size:20px;letter-spacing:.05em;text-transform:uppercase;margin:22px 0 12px}
+.stgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.stc{position:relative;min-width:0}
+.stimg{position:relative;aspect-ratio:3/4;background:#1a1f2b;border-left:3px solid #e01212;border-top:3px solid #e01212;overflow:hidden;display:grid;place-items:center;font-weight:700;color:var(--mut)}
+.stimg .avt{width:100%;height:100%;border:0;border-radius:0;background:transparent}
+.stimg.pl{background:linear-gradient(160deg,#d11 0,#7a0b0b 100%);border:0}
+.sttm{position:absolute;top:3px;right:3px;z-index:2}
+.stnum{position:absolute;right:0;bottom:24px;background:#2b2b2b;color:#fff;font:700 clamp(13px,4vw,22px)/1 inherit;padding:4px 5px;z-index:2}
+.stc.p .stnum{left:0;right:auto;background:#e01212;transform:rotate(-3deg)}
+.stnm{display:block;background:#2b2b2b;color:#fff;text-align:center;font-size:clamp(9px,2.6vw,13px);letter-spacing:.03em;padding:6px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tlg{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.tlc{border:1px solid var(--line-2);border-radius:12px;padding:12px;background:var(--panel);cursor:pointer}
+.tlh{display:flex;gap:12px;align-items:center;margin-bottom:10px}.tlh small{display:block;color:var(--mut)}
+.tlp{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}.tlp span{min-width:0}.tlp i{display:block;font-style:normal;font-size:10px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rankbox{display:flex;align-items:center;gap:14px;margin-bottom:14px;padding:10px 12px;border:1px solid var(--line,#2a3140);border-radius:12px;background:rgba(255,255,255,.04)}
 .rankbox .rk{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
 .rankbox small{display:block;color:var(--mut,#8b93a5);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
@@ -1200,7 +1216,7 @@ function marketModal(id){
     '<dl class="kv"><dt>Harga permintaan</dt><dd>'+rpExact(ask)+'</dd><dt>Nilai pasar</dt><dd>'+rp(pVal(p))+'</dd><dt>Gaji</dt><dd>'+rp(p.salary)+'/bln</dd><dt>Minat</dt><dd><span class="pill '+mi[1]+'">'+mi[0]+'</span></dd></dl><div class="fld" style="margin-top:10px"><label for="offer">Tawaranmu (rupiah)</label><input id="offer" type="number" inputmode="numeric" step="1000" min="1000000" value="'+Math.round(ask*1000000)+'" style="width:100%"><small class="note">Nominal detail diperbolehkan, contoh Rp 15.550.000 atau Rp 15.987.000.</small></div><div class="btnrow" style="margin-top:10px"><button class="btn pri" data-act="bid" data-id="'+p.id+'">Ajukan tawaran</button><button class="btn" data-act="loanin" data-id="'+p.id+'">Pinjam '+rp(loanFee(p))+'</button></div><p class="note">Pinjam: sampai akhir musim, kamu menanggung gaji, lalu pemain kembali ke tim asal.</p>';
   openModal(
    '<div class="mh">'+(t?badge(t):'<span class="badge" style="--c:#5d6b7e">FA</span>')+'<div><h3>'+esc(p.name)+'</h3><div class="sub">'+rolePill(p.role)+'<span>'+(t?esc(t.name):'Free agent')+'</span><span>Usia '+p.age+'</span><span>Region '+regName(p.reg||'ID')+'</span></div></div><button class="x" data-act="close">Tutup</button></div>'+
-   '<div class="mb"><div>'+rankHTML(p)+'<div class="big"><div><small>OVR</small><b>'+p.ovr+'</b></div><div><small>POT</small><b class="mut">'+p.pot+'</b></div><div><small>Form</small><b>'+p.form.toFixed(1)+'</b></div></div><h4 style="margin-top:16px">Atribut</h4><dl class="kv">'+attrs+'</dl></div>'+
+   '<div class="mb"><div>'+rankHTML(p,true)+'<div class="big"><div><small>OVR</small><b>'+p.ovr+'</b></div><div><small>POT</small><b class="mut">'+p.pot+'</b></div><div><small>Form</small><b>'+p.form.toFixed(1)+'</b></div></div><h4 style="margin-top:16px">Atribut</h4><dl class="kv">'+attrs+'</dl></div>'+
    '<div><h4>Transaksi</h4>'+deal+'<p id="bidmsg" class="err" role="status" style="margin:10px 0 0"></p><h4 style="margin-top:16px">Hero pool (mastery)</h4><dl class="kv">'+heroes+'</dl></div></div>');
 }
 
@@ -1343,14 +1359,20 @@ function playerNation(p){
   var code=(p&&p.reg)||'ID',n=PLAYER_NATIONS[code]||PLAYER_NATIONS.ID;
   return '<span class="player-nation"><span class="player-flag" aria-label="Bendera '+esc(n.name)+'">'+n.flag+'</span><span>'+esc(n.name)+'</span></span>';
 }
-function rankInfo(p){
+function rankInfo(p,pro){
   var h=0,k=String(p.id);for(var i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;
-  var st=Math.max(0,Math.round((p.ovr-50)*3.2+(h%21-10)));
+  var st,o=p.ovr;
+  if(pro)st=200+Math.max(0,Math.round((o-40)*4))+h%15;
+  else if(o<10)st=Math.round(o*2.4)+(h%2);
+  else if(o<20)st=25+Math.round((o-10)*2.4)+(h%2);
+  else if(o<40)st=50+Math.round((o-20)*2.4)+h%3;
+  else st=Math.min(199,100+Math.round((o-40)*3)+h%12);
+  st=Math.max(0,st);
   var t=st>=100?['Mythic Immortal','immo']:st>=50?['Mythic Glory','glory']:st>=25?['Mythic Honor','honor']:['Mythic','romawi'];
   return {st:st,name:t[0],img:t[1]};
 }
-function rankHTML(p){
-  var r=rankInfo(p);
+function rankHTML(p,pro){
+  var r=rankInfo(p,pro);
   return '<div class="rankbox"><img class="rk" alt="'+r.name+'" src="assets/rank/'+r.img+'.png"><div><small>Rank Player</small><b>'+r.name+'</b><span class="rkst"><img alt="" src="assets/rank/stars.png"><i class="num">'+r.st+'</i></span></div></div>';
 }
 function playerModal(id){
@@ -1366,7 +1388,7 @@ function playerModal(id){
   var actionBtn=isMine&&!p.starter?'<button class="btn pri sm" data-act="makestarter_modal" data-id="'+p.id+'">Jadikan Starter '+p.role+'</button>':'';
   openModal(
    '<div class="mh">'+avatar(avFor(p,t),'md')+'<div><h3>'+esc(p.name)+'</h3><div class="sub">'+rolePill(p.role)+'<span>'+esc(t.name)+'</span>'+playerNation(p)+'<span>Usia '+p.age+'</span><span>'+(p.starter?'★ Starter':'Cadangan')+'</span>'+actionBtn+'</div></div><button class="x" data-act="close">Tutup</button></div>'+
-   '<div class="mb"><div>'+rankHTML(p)+'<div class="big"><div><small>OVR</small><b>'+p.ovr+'</b></div><div><small>POT</small><b class="mut">'+p.pot+'</b></div><div><small>Form</small><b>'+p.form.toFixed(1)+'</b></div></div>'+
+   '<div class="mb"><div>'+rankHTML(p,!isFA)+'<div class="big"><div><small>OVR</small><b>'+p.ovr+'</b></div><div><small>POT</small><b class="mut">'+p.pot+'</b></div><div><small>Form</small><b>'+p.form.toFixed(1)+'</b></div></div>'+
    '<h4 style="margin-top:16px">Atribut</h4><dl class="kv">'+attrs+'</dl></div>'+
    '<div><h4>Hero pool (mastery)</h4><dl class="kv">'+heroes+'</dl>'+
    '<h4 style="margin-top:16px">Kontrak</h4><dl class="kv"><dt>Gaji</dt><dd>'+rp(p.salary)+'/bln</dd><dt>Berakhir</dt><dd>'+(seasonYear(S)+p.contract-1)+'</dd><dt>Morale</dt><dd><span class="pill '+m[1]+'">'+m[0]+' · '+p.morale+'</span></dd></dl></div>'+
@@ -1628,6 +1650,7 @@ function simFromDraft(L){
     mvp:mvpObj.p.name+' ('+HEROES[mvpObj.h].name+')',
     ph:ph,ev:calcTot.ev
   };
+  try{statGame(res,true);}catch(e){}
   L.gamesLog.push(res);
   if(res.w===S.teamId)L.scoreMy++; else L.scoreOpp++;
   L.phase='watch';ui.vw=null;
@@ -2094,7 +2117,8 @@ function strength(side){
   return o;
 }
 function sl(x){return [x.p.name,x.p.role,x.h];}
-function simGame(A,B,pa,pb,rng){
+function simGame(A,B,pa,pb,rng){var r=simGame0(A,B,pa,pb,rng);try{statGame(r);}catch(e){}return r;}
+function simGame0(A,B,pa,pb,rng){
   var dr=draftAuto(A,B,pa,pb),sa=strength(dr.a),sb=strength(dr.b),ph=[],X=ctx(A.id,sa,B.id,sb),tot=calcTot(sa,sb,X,rng,ph),aw=tot>0,ab=Math.abs(tot);
   var RS=realStats(ab,rng,X.km),wk=RS.wk,lk=RS.lk;
   var wt=Math.min(2+Math.floor(rng()*3),Math.max(1,Math.floor(RS.dur/4))),lt=Math.floor(rng()*2),wl=RS.dur<11?1:1+Math.floor(rng()*2),ll=Math.floor(rng()*2);wt=Math.min(wt,3);lt=Math.min(lt,3-wt);
@@ -2103,6 +2127,31 @@ function simGame(A,B,pa,pb,rng){
     k:aw?[wk,lk]:[lk,wk],dur:RS.dur,
     t:aw?[wt,lt]:[lt,wt],l:aw?[wl,ll]:[ll,wl],g:Math.round((ab*.4+3+rng()*4)*10)/10,
     mvp:win.p.name+' ('+HEROES[win.h].name+')',ph:ph,ev:calcTot.ev};
+}
+function lgSt(){var L=S.lg;if(!L.st)L.st={h:{},p:{}};return L.st;}
+var ST_W={k:{GOLD:1.5,MID:1.35,JUNG:1.2,EXP:1,ROAM:.55},a:{ROAM:1.9,JUNG:1.2,EXP:1,MID:.9,GOLD:.8},d:{ROAM:1.1,EXP:1,JUNG:1,MID:1,GOLD:1.05}};
+function stSplit(total,roles,w){
+  var ws=roles.map(function(r){return (w[r]||1)*(.55+Math.random()*.9);}),sum=0;ws.forEach(function(x){sum+=x;});
+  var out=ws.map(function(x){return Math.floor(total*x/sum);}),rem=total;out.forEach(function(x){rem-=x;});
+  while(rem-->0)out[Math.floor(Math.random()*out.length)]++;return out;
+}
+function statGame(res,live){
+  var st=lgSt();
+  [0,1].forEach(function(si){
+    (res.bans&&res.bans[si]||[]).forEach(function(b){if(b!=null){var o=st.h[b]||(st.h[b]={p:0,b:0,w:0});o.b++;}});
+    var won=(si?res.redId:res.blueId)===res.w;
+    res.pk[si].forEach(function(x){var o=st.h[x[2]]||(st.h[x[2]]={p:0,b:0,w:0});o.p++;if(won)o.w++;});
+  });
+  if(!live)statKda(res,null);
+}
+function statKda(res,vals){
+  var st=lgSt();res._kda=1;
+  [0,1].forEach(function(si){
+    var tid=si?res.redId:res.blueId,pk=res.pk[si],roles=pk.map(function(x){return x[1];}),kd;
+    if(vals)kd=vals.slice(si*5,si*5+5);
+    else{var K=res.k[si],D=res.k[1-si],ks=stSplit(K,roles,ST_W.k),ds=stSplit(D,roles,ST_W.d),as=stSplit(Math.round(K*(2.1+Math.random()*1.1)),roles,ST_W.a);kd=pk.map(function(x,i){return [ks[i],ds[i],as[i]];});}
+    pk.forEach(function(x,i){var key=tid+'|'+x[0],o=st.p[key]||(st.p[key]={n:x[0],tid:tid,role:x[1],g:0,k:0,d:0,a:0});o.g++;o.k+=kd[i][0];o.d+=kd[i][1];o.a+=kd[i][2];o.tid=tid;});
+  });
 }
 function playMatch(ia,ib,pa,pb,rng){
   var A=tm(ia),B=tm(ib),g=[],wa=0,wb=0;
@@ -3029,7 +3078,45 @@ function calHTML(){
   }).join('');
   return '<section class="panel" style="margin-top:14px"><h3>Kalender '+esc(myTeam().tag)+'</h3><div class="tw"><table><thead><tr><th class="c">Pekan</th><th>Lawan</th><th class="c">H/A</th><th class="c">Skor</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="note" style="padding:0 14px 10px">Playoff: 6 besar. Bursa transfer buka sebelum musim, pekan 10-11, dan setelah musim.</p></section>';
 }
-function leagueView(){return leagueView0()+poHTML()+calHTML();}
+function stCard(kind,main,val,sub,tid,pl){
+  var body;
+  if(kind==='h'){var h=HEROES[main];body='<span class="stimg">'+esc(h.name.replace(/[^A-Za-z]/g,'').slice(0,2))+'<img class="aimg" alt="" src="assets/heroes/'+heroSlug(h)+'.png"'+IMGLOAD+'></span>';}
+  else{var t=tm(tid);body='<span class="stimg pl">'+(pl?avatar(avFor(pl,t),'xl'):'')+(t?'<span class="sttm">'+badge(t,true)+'</span>':'')+'</span>';}
+  return '<div class="stc '+kind+'">'+body+'<span class="stnum num">'+val+'</span><b class="stnm">'+esc(sub)+'</b></div>';
+}
+function stRow(title,cards){return '<h4 class="sth">'+title+'</h4><div class="stgrid">'+(cards||'<p class="note">Belum ada data.</p>')+'</div>';}
+function statsHTML(){
+  var st=lgSt(),hs=Object.keys(st.h).map(function(k){var o=st.h[k];return {id:+k,p:o.p,b:o.b,w:o.w,wr:o.p?o.w/o.p:0};});
+  var ps=Object.keys(st.p).map(function(k){return st.p[k];});
+  var tot=0;hs.forEach(function(x){tot+=x.p;});var minP=Math.max(2,Math.min(6,Math.round(tot/10/8)));
+  function hc(arr,fn){return arr.slice(0,5).map(function(x){return stCard('h',x.id,fn(x),HEROES[x.id].name.toUpperCase());}).join('');}
+  function pc(arr,fn){return arr.slice(0,5).map(function(x){var t=tm(x.tid),pl=t&&t.players.filter(function(q){return q.name===x.n;})[0]||{id:x.n,ovr:60};return stCard('p',0,fn(x),x.n.toUpperCase(),x.tid,pl);}).join('');}
+  var mg=Math.max(2,Math.min(4,Math.round(ps.reduce(function(a,x){return Math.max(a,x.g);},0)/4)));
+  var kda=function(x){return (x.k+x.a)/Math.max(1,x.d);};
+  return '<p class="note" style="margin-top:0">Statistik musim '+seasonYear(S)+' (reguler dan playoff). Win rate hanya untuk hero dengan minimal '+minP+' pick, KDA untuk pemain dengan minimal '+mg+' game.</p>'+
+    stRow('Top 5 Pick',hc(hs.slice().sort(function(a,b){return b.p-a.p||b.wr-a.wr;}).filter(function(x){return x.p>0;}),function(x){return x.p;}))+
+    stRow('Top 5 Ban',hc(hs.slice().sort(function(a,b){return b.b-a.b;}).filter(function(x){return x.b>0;}),function(x){return x.b;}))+
+    stRow('Top 5 Win Rate',hc(hs.filter(function(x){return x.p>=minP;}).sort(function(a,b){return b.wr-a.wr||b.p-a.p;}),function(x){return Math.round(x.wr*100)+'%';}))+
+    stRow('Top 5 Kills',pc(ps.slice().sort(function(a,b){return b.k-a.k;}).filter(function(x){return x.k>0;}),function(x){return x.k;}))+
+    stRow('Top 5 Assists',pc(ps.slice().sort(function(a,b){return b.a-a.a;}).filter(function(x){return x.a>0;}),function(x){return x.a;}))+
+    stRow('Top 5 Avg KDA',pc(ps.filter(function(x){return x.g>=mg;}).sort(function(a,b){return kda(b)-kda(a);}),function(x){return kda(x).toFixed(2).replace('.',',');}));
+}
+function teamListHTML(){
+  var rows=S.teams.slice().sort(function(a,b){return b.prestige-a.prestige;}).map(function(t){
+    var ps=t.players.filter(function(p){return p.starter;}).sort(function(a,b){return ROLES.map(function(r){return r.k;}).indexOf(a.role)-ROLES.map(function(r){return r.k;}).indexOf(b.role);});
+    return '<div class="tlc" data-act="team" data-id="'+t.id+'" tabindex="0"><div class="tlh">'+badge(t)+'<div><b>'+esc(t.name)+(t.id===S.teamId?' <span class="pill p-ok">Kamu</span>':'')+'</b><small>OVR tim '+Math.round(teamOvr(t))+' · prestise '+t.prestige+'</small></div></div><div class="tlp">'+ps.map(function(p){return '<span title="'+esc(p.name)+'">'+avatar(avFor(p,t),'sm')+'<i>'+esc(p.name)+'</i></span>';}).join('')+'</div></div>';
+  }).join('');
+  return '<div class="tlg">'+rows+'</div><p class="note">Klik tim untuk melihat roster lengkap.</p>';
+}
+function leagueView(){
+  var tab=ui.lgTab||'tbl';
+  var tabs=[['tbl','Klasemen'],['teams','Daftar tim'],['cal','Kalender tim'],['stat','Statistik']].map(function(x){return '<button class="chip" data-act="lgtab" data-k="'+x[0]+'" aria-pressed="'+(tab===x[0])+'">'+x[1]+'</button>';}).join('');
+  var body=tab==='teams'?'<div class="vhead"><h2>Daftar tim</h2><p>Season '+seasonYear(S)+' · '+S.teams.length+' tim</p></div>'+teamListHTML():
+    tab==='cal'?'<div class="vhead"><h2>Kalender tim</h2><p>Jadwal dan skor '+esc(myTeam().name)+'</p></div>'+calHTML().replace('margin-top:14px','margin-top:0'):
+    tab==='stat'?'<div class="vhead"><h2>Statistik Liga</h2><p>Hero dan pemain terbaik musim ini</p></div>'+statsHTML():
+    leagueView0()+poHTML();
+  return '<div class="chips lgtabs">'+tabs+'</div>'+body;
+}
 function seasonEndHTML(){
   var L=S.lg,po=L.po,n=S.teams.length,me=S.teamId,btn=function(a,l){return '<button class="btn pri" data-act="'+a+'">'+l+'</button>';};
   if(L.stage==='reg'){var rk=lgTable().map(function(x){return x.id;}).indexOf(me)+1;
@@ -3104,6 +3191,7 @@ function act(el,e){
     case 'pick':readFields();ui.pick=id;ui.sErr='';selectScreen();break;
     case 'start':startCareer();break;
     case 'nav':go(el.getAttribute('data-v'));break;
+    case 'lgtab':ui.lgTab=k;renderView();window.scrollTo(0,0);break;
     case 'staffconsult':ui.staffAdvice=staffAdvice(myTeam());renderView();break;
     case 'staffapply':if(ui.staffAdvice){S.lg.strat.tempo=ui.staffAdvice.tempo;S.lg.strat.focus=ui.staffAdvice.focus;save();}renderView();break;
     case 'sort':if(ui.sortKey===k)ui.sortDir*=-1;else{ui.sortKey=k;ui.sortDir=(k==='name'||k==='role')?1:-1;}renderView();break;
@@ -3160,7 +3248,7 @@ function act(el,e){
     case 'vwspeed':ui.vwSp=+k;renderView();break;
     case 'vwpause':ui.vwPause=!ui.vwPause;renderView();break;
     case 'vwskip':vwSkip();break;
-    case 'vwdone':crowdStop();if(ui.live){if(ui.vw){var CL=ui.live.casts||(ui.live.casts={});CL[ui.live.gameNum]=ui.vw.log||[];}if(ui.vw&&ui.vw.raf)cancelAnimationFrame(ui.vw.raf);ui.vw=null;ui.live.phase='result';renderView();window.scrollTo(0,0);}break;
+    case 'vwdone':crowdStop();if(ui.vw&&ui.vw.res&&!ui.vw.res._kda){try{statKda(ui.vw.res,ui.vw.H.map(function(h){return [h.k,h.d,h.a];}));}catch(e){}}if(ui.live){if(ui.vw){var CL=ui.live.casts||(ui.live.casts={});CL[ui.live.gameNum]=ui.vw.log||[];}if(ui.vw&&ui.vw.raf)cancelAnimationFrame(ui.vw.raf);ui.vw=null;ui.live.phase='result';renderView();window.scrollTo(0,0);}break;
     case 'nextgameprep':
       if(ui.live){ui.live.gameNum++;ui.live.phase='prep';renderView();window.scrollTo(0,0);}
       break;
