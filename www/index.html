@@ -1596,7 +1596,7 @@ function simFromDraft(L){
   var rng=mulberry32((Date.now()+L.gameNum*997)>>>0);
   var ph=[], X=ctx(L.blueId,sb,L.redId,sr), tot=calcTot(sb,sr,X,rng,ph), bw=tot>0, ab=Math.abs(tot);
   var RS=realStats(ab,rng,X.km),wk=RS.wk,lk=RS.lk;
-  var wt=Math.min(2+Math.floor(rng()*3),Math.max(1,Math.floor(RS.dur/4))),lt=Math.floor(rng()*2),wl=RS.dur<11?1:1+Math.floor(rng()*2),ll=Math.floor(rng()*2);
+  var wt=Math.min(2+Math.floor(rng()*3),Math.max(1,Math.floor(RS.dur/4))),lt=Math.floor(rng()*2),wl=RS.dur<11?1:1+Math.floor(rng()*2),ll=Math.floor(rng()*2);wt=Math.min(wt,3);lt=Math.min(lt,3-wt);
   var winSide=bw?sideB:sideR;
   var mvpObj=winSide.slice().sort(function(x,y){return (y.p.ovr+y.m*.2+rng()*15)-(x.p.ovr+x.m*.2+rng()*15);})[0];
 
@@ -1730,7 +1730,7 @@ function sndPanel(){
 /* ───────── Penonton match: peta, hero bulat, komentator ───────── */
 var VW_LANES={top:[[92,231],[89,176],[113,108],[127,69],[165,48],[204,36],[292,35],[349,35],[402,42]],mid:[[92,231],[150,197],[196,162],[241,134],[282,115],[322,96],[352,76],[376,56],[402,42]],bot:[[92,231],[174,250],[274,256],[350,256],[428,254],[480,250],[494,175],[459,121],[432,69],[402,42]]};
 var VW_TW=[{top:[[127,69],[113,108],[89,176]],mid:[[241,134],[196,162],[150,197]],bot:[[428,254],[274,256],[174,250]]},{top:[[204,36],[292,35],[349,35]],mid:[[322,96],[352,76],[376,56]],bot:[[494,175],[459,121],[432,69]]}];
-var VW_LN={top:'Exp lane',bot:'Gold lane',mid:'Mid lane'};
+function vwLn(V,ln){return ln==='mid'?'Mid lane':(V.rl.EXP===ln?'Exp lane':'Gold lane');}
 var VW_JB=[[165,118],[150,190],[215,228],[250,205]],VW_JR=[[385,108],[420,175],[335,72],[290,100]];
 var VW_BASE=[[92,231],[402,42]],VW_TUR=[215,72],VW_LORD=[378,165];
 var VW_RL={EXP:'top',GOLD:'bot',ROAM:'bot',MID:'mid',JUNG:'mid'};
@@ -1747,6 +1747,7 @@ function vwTowerPos(sd,lane,idx){return VW_TW[sd][lane][idx].slice();}
 function vwHpAt(kf,g){if(!kf)return 1;if(g<=kf[0][0])return kf[0][1];for(var i=1;i<kf.length;i++)if(g<=kf[i][0]){var a=kf[i-1],b=kf[i],f=(g-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*f;}return kf[kf.length-1][1];}
 function vwBuild(res,myId){
   var rng=mulberry32((res.dur*7919+res.k[0]*131+res.k[1]*17+Math.round(res.g*10))>>>0);
+  var expTop=rng()<.5,RLm={EXP:expTop?'top':'bot',GOLD:expTop?'bot':'top',ROAM:expTop?'bot':'top',MID:'mid',JUNG:'mid'};
   var T=Math.max(300,Math.round(res.dur*60)),bw=res.w===res.blueId,wS=bw?0:1,H=[],ev=[],win=[];
   [0,1].forEach(function(si){res.pk[si].forEach(function(x,i){H.push({id:si*5+i,si:si,player:x[0],role:x[1],hero:x[2],hname:HEROES[x[2]].name,mine:(si===0?res.blueId:res.redId)===myId,k:0,d:0,a:0,dead:[]});});});
   function R(a,b){return a+rng()*(b-a);}
@@ -1793,19 +1794,28 @@ function vwBuild(res,myId){
     [0,1].forEach(function(si){if(Object.keys(victimsBySide[si]).length>=5)ev.push({t:lastT+.6,type:'ace',side:1-si});});
     var big=sizes[fi]>=3;
     H.forEach(function(h){if(part[h.id])return;if(big?rng()<.85:rng()<.18)part[h.id]=1;});
-    win.push({a:tf-6,b:lastT+4,loc:L.p,p:part,r:16});
+    win.push({a:tf-14,b:lastT+4,loc:L.p,p:part,r:16});
   }
   /* objektif */
-  function objs(type,cnt,lo,hi,pt){
-    var sides=[];for(var a=0;a<cnt[0];a++)sides.push(0);for(var b=0;b<cnt[1];b++)sides.push(1);
-    sides.sort(function(){return rng()-.5;});
-    sides.forEach(function(s,i){
-      var t=T*(lo+(hi-lo)*(i+.3+rng()*.5)/sides.length),part={};
-      H.forEach(function(h){if(h.si===s||rng()<.2)part[h.id]=1;});
-      ev.push({t:t,type:type,side:s});win.push({a:t-14,b:t+3,loc:pt,p:part,r:18});
-    });
+  var tN=[res.t[0],res.t[1]],lN=[res.l[0],res.l[1]],lastTk=0;
+  function bagSides(c){var a=[];for(var x=0;x<c[0];x++)a.push(0);for(var y=0;y<c[1];y++)a.push(1);return a.sort(function(){return rng()-.5;});}
+  function objEv(type,t,sd,pt){
+    var part={};H.forEach(function(h){if(h.si===sd||rng()<.2)part[h.id]=1;});
+    ev.push({t:t,type:type,side:sd});win.push({a:t-16,b:t+3,loc:pt,p:part,r:18});
   }
-  objs('turtle',res.t,.25,.7,VW_TUR);objs('lord',res.l,.5,.9,VW_LORD);
+  /* Turtle: spawn 2:00, respawn 2 menit setelah mati, berhenti saat fase Lord (8:00) */
+  var tS=bagSides(tN),tt0=120,cTurtle=[0,0];
+  for(var ti=0;ti<tS.length;ti++){
+    if(tt0>=480)break;
+    var tk=tt0+R(8,40);if(tk>T-45)break;
+    objEv('turtle',tk,tS[ti],VW_TUR);cTurtle[tS[ti]]++;lastTk=tk;tt0=tk+120;
+  }
+  /* Lord: muncul 8:00 (atau 2 menit setelah Turtle terakhir jika mati setelah 6:00), respawn ~2.5 menit */
+  var lS=bagSides(lN),lt0=Math.max(480,lastTk>360?lastTk+120:0),cLord=[0,0];
+  for(var li2=0;li2<lS.length;li2++){
+    var lk2=lt0+R(10,50);if(lk2>T-40)break;
+    objEv('lord',lk2,lS[li2],VW_LORD);cLord[lS[li2]]++;lt0=lk2+150;
+  }
   /* tower */
   var nTw=clamp(3+Math.round(T/150),3,9),nTl=Math.min(3,Math.floor(rng()*(1+T/400))),cnt={},hp={},lastT={};
   function towers(vs,n,lo,hi){
@@ -1817,7 +1827,7 @@ function vwBuild(res,myId){
       var kf=[[0,1]],pv=lastT[vs+ln]||0;
       if(t-45>pv+1){var lv=.45+rng()*.4;kf.push([t-45,1],[t-38,lv],[t-10,lv]);}else kf.push([Math.max(pv+.5,t-10),1]);
       kf.push([t,0]);hp[vs+ln+idx]=kf;lastT[vs+ln]=t;
-      ev.push({t:t,type:'tower',vs:vs,ln:ln,idx:idx,at:pos});win.push({a:t-10,b:t+3,loc:pos,p:part,r:12});
+      ev.push({t:t,type:'tower',vs:vs,ln:ln,idx:idx,at:pos});win.push({a:t-16,b:t+3,loc:pos,p:part,r:12});
     }
   }
   towers(1-wS,nTw,.3,.96);towers(wS,nTl,.4,.85);
@@ -1825,16 +1835,16 @@ function vwBuild(res,myId){
   hp.b0=wS===0?[[0,1]]:[[0,1],[T-30,1],[T,0]];hp.b1=wS===1?[[0,1]]:[[0,1],[T-30,1],[T,0]];
   /* akhir */
   var endP={},defP={};H.forEach(function(h){(h.si===wS?endP:defP)[h.id]=1;});
-  win.push({a:T-30,b:T+1,loc:VW_BASE[1-wS],p:endP,r:20},{a:T-30,b:T+1,loc:VW_BASE[1-wS],p:defP,r:14});
+  win.push({a:T-40,b:T+1,loc:VW_BASE[1-wS],p:endP,r:20},{a:T-34,b:T+1,loc:VW_BASE[1-wS],p:defP,r:14});
   ev.push({t:T,type:'end',side:wS});
   ev.push({t:0.5,type:'start'});
   [70,190].forEach(function(t,i){ev.push({t:t,type:'fill',n:i});});
   for(var m=300;m<T-60;m+=165)ev.push({t:m+rng()*30,type:'status'});
   ev.sort(function(a,b){return a.t-b.t;});
-  var cntW={tb:res.t[0],tr:res.t[1],lb:res.l[0],lr:res.l[1],wb:wS===0?nTw:nTl,wr:wS===1?nTw:nTl};
+  var cntW={tb:cTurtle[0],tr:cTurtle[1],lb:cLord[0],lr:cLord[1],wb:wS===0?nTw:nTl,wr:wS===1?nTw:nTl};
   /* gold: bagian akhir dikoreksi agar tepat sama dengan hasil */
   var Fg=(bw?1:-1)*res.g,Rf=.5*(Kb-Kr)+.9*(cntW.tb-cntW.tr)+2*(cntW.lb-cntW.lr)+.6*(cntW.wb-cntW.wr);
-  return {key:res.blueId+res.redId+res.dur+res.k[0],T:T,real:real,H:H,ev:ev,win:win,idx:0,el:0,last:0,res:res,wS:wS,myId:myId,Fg:Fg,Rf:Rf,
+  return {key:res.blueId+res.redId+res.dur+res.k[0],rl:RLm,seed:Math.floor(rng()*1000),T:T,real:real,H:H,ev:ev,win:win,idx:0,el:0,last:0,res:res,wS:wS,myId:myId,Fg:Fg,Rf:Rf,
     mySi:res.blueId===myId?0:1,kills:[0,0],tur:[0,0],lord:[0,0],twr:[0,0],twd:{},hp:hp,hpv:{},msgs:[],ci:0,done:false,raf:0,root:null,lastEv:0,fx:[]};
 }
 function vwName(V,h){return V.H[h].player;}
@@ -1884,7 +1894,7 @@ function vwApply(V,e,g){
     vwSay(V,'Objektif besar. Lawan harus bertahan atau kehilangan tower beruntun.');
   }else if(e.type==='tower'){
     sfxEvent((1-e.vs)===my?['a-destturret','destturret']:['a-turretdest','turretdest'],2);V.twd[e.vs+e.ln+e.idx]=1;V.twr[1-e.vs]++;
-    vwSay(V,vwTeam(V,1-e.vs)+' menghancurkan tower '+VW_LN[e.ln]+(e.idx===0?' terluar':e.idx===1?' kedua':' terakhir')+'.',(1-e.vs)===my?'good':'bad');
+    vwSay(V,vwTeam(V,1-e.vs)+' menghancurkan tower '+vwLn(V,e.ln)+(e.idx===0?' terluar':e.idx===1?' kedua':' terakhir')+'.',(1-e.vs)===my?'good':'bad');
   }else if(e.type==='end'){
     var w=e.side;V.endSide=w;sfxEvent(w===my?'victory':'defeat',7);
     vwSay(V,'GAME! '+vwTeam(V,w)+' menghancurkan base lawan di menit '+res.dur+'!',w===my?'good':'bad');
@@ -1895,18 +1905,30 @@ function vwGold(V,g){
   var raw=.5*(V.kills[0]-V.kills[1])+.9*(V.tur[0]-V.tur[1])+2*(V.lord[0]-V.lord[1])+.6*(V.twr[0]-V.twr[1]),p=clamp(g/V.T,0,1);
   return raw+(V.Fg-V.Rf)*p*p;
 }
+function vwH(a,b){var x=Math.sin(a*12.9898+b*78.233)*43758.5453;return x-Math.floor(x);}
 function vwTarget(V,h,g){
   for(var i=0;i<h.dead.length;i++)if(g>=h.dead[i][0]&&g<h.dead[i][1])return {p:VW_BASE[h.si],dead:true};
-  for(var j=V.win.length-1;j>=0;j--){var w=V.win[j];if(g>=w.a&&g<=w.b&&w.p[h.id]){var an=h.id*.9+(w.a*.37);return {p:[w.loc[0]+Math.cos(an)*w.r,w.loc[1]+Math.sin(an)*w.r*.7]};}}
+  for(var j=V.win.length-1;j>=0;j--){var w=V.win[j];if(g>=w.a&&g<=w.b&&w.p[h.id]){var an=h.id*.9+(w.a*.37)+g*.42;return {p:[w.loc[0]+Math.cos(an)*w.r,w.loc[1]+Math.sin(an)*w.r*.7],sp:46};}}
   var pr=clamp((g-300)/Math.max(60,V.T-300),0,1)*.17,adv=(V.wS===h.si?1:-1)*pr;
-  var wob=.03*Math.sin(g/8+h.id*1.7);
+  var rl=V.rl,own=h.si===0?VW_JB:VW_JR,id=h.id;
+  var seg=Math.floor((g+id*9)/(h.role==='ROAM'?38:52)),r=vwH(seg+V.seed,id);
+  var pat=Math.sin(g/1.6+id*1.9)*.045;
+  function onLane(ln,sf){var s2=(h.si===0?.43+adv:.57-adv)+(sf||0)+pat,p=vwLane(ln,s2),a=g/2.3+id;return {p:[p[0]+Math.cos(a)*6,p[1]+Math.sin(a)*5]};}
+  function camp(k){var c=own[k%own.length],a=g/2.7+id;return {p:[c[0]+Math.cos(a)*9,c[1]+Math.sin(a)*8]};}
   if(h.role==='JUNG'){
-    if(g<300){var cs=h.si===0?VW_JB:VW_JR,c=cs[Math.floor(g/24+h.id)%cs.length];return {p:c};}
-    var s2=(h.si===0?.42+adv:.58-adv)+Math.sin(g/22+h.id)*.12;return {p:vwLane(Math.sin(g/70+h.id)>0?'mid':(h.si?'top':'bot'),s2)};
+    if(g<300||r<.4)return camp(Math.floor(g/15)+id);
+    var lns=['top','mid','bot'];return onLane(lns[Math.floor(vwH(seg,id+3)*3)],.02);
   }
-  var s=(h.si===0?.40+adv:.60-adv)+wob+(h.role==='ROAM'?(h.si===0?-.03:.03):0);
-  var p=vwLane(VW_RL[h.role],s),a=h.id*1.3;
-  return {p:[p[0]+Math.cos(a)*5,p[1]+Math.sin(a)*4]};
+  if(h.role==='ROAM'){
+    if(g<150)return onLane(rl.GOLD,-.01);
+    return onLane(r<.35?'mid':r<.6?rl.EXP:rl.GOLD,0);
+  }
+  if(h.role==='MID'){
+    if(g<150||r>.22)return onLane('mid',0);
+    return onLane(vwH(seg,id+5)<.5?rl.EXP:rl.GOLD,.02);
+  }
+  if(g<200||r>.17)return onLane(rl[h.role],0);
+  return r<.09?onLane('mid',.02):camp(Math.floor(g/15)+id);
 }
 function vwBind(V,root){
   V.root=root;
@@ -1942,9 +1964,8 @@ function vwHud(V,g){
 function vwFrame(V,g,dt){
   var now=performance.now();
   V.H.forEach(function(h){
-    var tg=vwTarget(V,h,g),rate=tg.dead?5:3.4,k=1-Math.exp(-rate*dt);
-    if(h.justDied){h.justDied=false;}
-    h.pos[0]+=(tg.p[0]-h.pos[0])*k;h.pos[1]+=(tg.p[1]-h.pos[1])*k;
+    var tg=vwTarget(V,h,g),sp=tg.dead?150:(tg.sp||36),dx=tg.p[0]-h.pos[0],dy=tg.p[1]-h.pos[1],dd2=Math.hypot(dx,dy),st=sp*dt;
+    if(dd2>st){h.pos[0]+=dx/dd2*st;h.pos[1]+=dy/dd2*st;}else{h.pos[0]=tg.p[0];h.pos[1]=tg.p[1];}
     var el=h.el;if(!el)return;
     el.style.left=(h.pos[0]/5.55)+'%';el.style.top=(h.pos[1]/3.15)+'%';
     el.classList.toggle('dead',!!tg.dead);
@@ -2060,7 +2081,7 @@ function sl(x){return [x.p.name,x.p.role,x.h];}
 function simGame(A,B,pa,pb,rng){
   var dr=draftAuto(A,B,pa,pb),sa=strength(dr.a),sb=strength(dr.b),ph=[],X=ctx(A.id,sa,B.id,sb),tot=calcTot(sa,sb,X,rng,ph),aw=tot>0,ab=Math.abs(tot);
   var RS=realStats(ab,rng,X.km),wk=RS.wk,lk=RS.lk;
-  var wt=Math.min(2+Math.floor(rng()*3),Math.max(1,Math.floor(RS.dur/4))),lt=Math.floor(rng()*2),wl=RS.dur<11?1:1+Math.floor(rng()*2),ll=Math.floor(rng()*2);
+  var wt=Math.min(2+Math.floor(rng()*3),Math.max(1,Math.floor(RS.dur/4))),lt=Math.floor(rng()*2),wl=RS.dur<11?1:1+Math.floor(rng()*2),ll=Math.floor(rng()*2);wt=Math.min(wt,3);lt=Math.min(lt,3-wt);
   var win=(aw?dr.a:dr.b).slice().sort(function(x,y){return (y.p.ovr+rng()*15)-(x.p.ovr+rng()*15);})[0];
   return {w:aw?A.id:B.id,blueId:A.id,redId:B.id,bans:dr.bans,pk:[dr.a.map(sl),dr.b.map(sl)],
     k:aw?[wk,lk]:[lk,wk],dur:RS.dur,
