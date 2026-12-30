@@ -1,0 +1,7 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<!-- Jersey default: edit file ini. Kanvas 100x100, bagian badan di y 68-100. Leher dan kepala digambar di atasnya. -->
+<path id="badan" d="M12 100C12 80 26 70 50 68C74 70 88 80 88 100Z" fill="#5d6b7e"/>
+<path id="lengan" d="M12 100C12 84 18 76 28 72L30 100Z M88 100C88 84 82 76 72 72L70 100Z" fill="#fff" opacity=".16"/>
+<path id="kerah" d="M40 69L50 80L60 69" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+<path id="garis" d="M30 100L33 78M70 100L67 78" stroke="#000" stroke-width="1.4" opacity=".18"/>
+</svg>

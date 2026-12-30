@@ -158,6 +158,7 @@ h1,h2,h3{font-family:var(--f-head);font-weight:600;margin:0;letter-spacing:.02em
 .hav .aimg{object-fit:cover}
 .hasimg{color:transparent!important;font-size:0!important}
 .badge.hasimg{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 55%,var(--panel)),color-mix(in srgb,var(--c) 14%,#0b0f17));border-color:var(--c)}
+.badge.b-tlq.hasimg{background:linear-gradient(135deg,#eef6ff,#a9d0f5);border-color:#1e3a8a}
 .badge .aimg{inset:7%;width:86%;height:86%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
 .foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:16px}
 
@@ -681,7 +682,7 @@ var REAL={
   rrq:['Kuroky,Lynch,Rinz,Idok,Demonkite','Clayyy:MID,Sutsujin:GOLD']
 };
 function realOf(id){var r=REAL[id];if(!r)return null;return {st:r[0].split(','),sb:r[1].split(',').map(function(x){var q=x.split(':');return [q[0],q[1]];})};}
-var NAMES=('Kairo Skyler Albertt Lemen Sanx Rinzo Vyn Zeluz Nobita Ryzen Xorn Deltaa Hiroo Jessz Bayu Fajar Dimas Rafii Tegar Wawan Kenzo Zavier Oryn Pixel Nando Ucup Boby Rezaa Danz Mikael Elang Garuda Ferdi Hafiz Ilham Joko Kiki Luthfi Mario Naufal Oca Putra Qais Raka Satria Tito Umar Vino Wira Yudha Zidan Aldo Bimo Cakra Dhika Evan Farel Galang Hendra Irfan Jarvis Kevin Leon Mada Nico Ozan Panji Rival Sakti Tama Ucok Vega Wiro Yoga Zaki Arlo Bram Cipto Doni Eka Fiko Gilang Hanif Jaka Kresna').split(' ');
+var OLD_NAMES=('Kairo Skyler Albertt Lemen Sanx Rinzo Vyn Zeluz Nobita Ryzen Xorn Deltaa Hiroo Jessz Bayu Fajar Dimas Rafii Tegar Wawan Kenzo Zavier Oryn Pixel Nando Ucup Boby Rezaa Danz Mikael Elang Garuda Ferdi Hafiz Ilham Joko Kiki Luthfi Mario Naufal Oca Putra Qais Raka Satria Tito Umar Vino Wira Yudha Zidan Aldo Bimo Cakra Dhika Evan Farel Galang Hendra Irfan Jarvis Kevin Leon Mada Nico Ozan Panji Rival Sakti Tama Ucok Vega Wiro Yoga Zaki Arlo Bram Cipto Doni Eka Fiko Gilang Hanif Jaka Kresna').split(' ');
 
 /* ───────── Util ───────── */
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -697,7 +698,8 @@ function moraleInfo(m){return m>=80?['Semangat','p-good']:m>=65?['Stabil','p-ok'
 function startersOf(t){return ROLES.map(function(r){return t.players.filter(function(p){return p.starter&&p.role===r.k;})[0];}).filter(Boolean);}
 function teamOvr(t){var s=startersOf(t);return s.length?Math.round(s.reduce(function(a,p){return a+p.ovr;},0)/s.length):0;}
 function seasonYear(S){return 2026+Math.ceil(S.season/2);}
-function seasonLabel(S){return 'Season '+S.season+' ('+(S.season%2?'awal ':'akhir ')+seasonYear(S)+')';}
+function sLbl(n){return (2026+Math.ceil(n/2))+' S'+(n%2?1:2);}
+function seasonLabel(S){return sLbl(S.season);}
 
 function makeStaff(rng){rng=rng||Math.random;return {assistant:{name:['Raka Pradana','Dimas Kurnia','Arvin Mahendra','Bima Santoso'][Math.floor(rng()*4)],quality:2+Math.floor(rng()*4)},analyst:{name:['Nadia Putri','Kevin Wijaya','Faris Akbar','Tania Maharani'][Math.floor(rng()*4)],quality:2+Math.floor(rng()*4)}};}
 function isForeign(p){return !!p&&p.reg&&p.reg!=='ID';}
@@ -706,6 +708,28 @@ function normalizeRosterRules(t){var f=t.players.filter(isForeign);while(f.lengt
 function rosterRule(t,p,asStarter){if(t.players.length>=MAXR)return 'Roster sudah penuh (maksimal 10 pemain).';if(isForeign(p)&&foreignCount(t,false)>=3)return 'Batas pemain asing di squad adalah 3 pemain.';if(asStarter&&isForeign(p)&&foreignCount(t,true)>=2)return 'Maksimal 2 pemain asing boleh masuk starting five.';return '';}
 function staffAdvice(t){var avg=function(k){return t.players.filter(function(p){return p.starter;}).reduce(function(a,p){return a+p.a[k];},0)/5;};var tempo=avg('MNT')>=14&&avg('MEC')>=14?'early':(avg('SNS')>=14&&avg('TMW')>=14?'balanced':'late');var focus=avg('TMW')>=14?'tf':(avg('SNS')>=14?'pick':'obj');return {tempo:tempo,focus:focus,reason:'Assistant coach menilai mental '+avg('MNT').toFixed(1)+', mechanics '+avg('MEC').toFixed(1)+', teamwork '+avg('TMW').toFixed(1)+'. Analyst menyarankan fokus '+(focus==='tf'?'teamfight':focus==='pick'?'pickoff':'objektif')+' berdasarkan kekuatan starter.'};}
 /* ───────── Generator dunia ───────── */
+var NICK={
+ID:'Zeroo Rivalz Xandar Vexor Kairo Skyler Rinzo Zeluz Ryzen Xorn Deltaa Hiroo Sanx Vyn Elang Garuda Cakra Kresna Galang Satria Tegar Panji Rafii Naufal Fajar Kenzo Zavier Oryn Pixel Nando Rezaa Danz Mikael Jessz Albertt Lemen Nobita Hafiz Luthfi Qais Sakti Tama Vega Wiro Yoga Zaki Arlo Bram Cipto Fiko Gilang Hanif Jaka Rexy Zhafir Haikal Mahesa Orion Prabu Quinn Rendra Surya Wisnu Xavi Yoshi Zein Aksa Bintang Candra Dafa Elvan Farhan Gema Hasbi Khalid Mirza Nazril Okta Pasha Raiden Sabda Tristan Ubay Blazee Nightz Kyuzo Raizen Velkan Drakon Zephyr Axelz Zyro Kyzen Nexus Ragnar Vortex Havoc Rogue Reaper Falcon Wraith Onyx Cobra Vandal Kraken Strix Nemesis Lynx Sabre Tundra Akira Jinx Dante Kaizen Orca Jagoo Bayuu Ravenn Tirtaa Nusaa Rimbaa Banyu Dharma Ksatria Arjuna Bima Gatot Wibisana'.split(' '),
+MY:'Haziq Syafiq Danish Amirul Hakimi Zikri Faris Irfan Izzat Naqib Shazwan Firdaus Afiq Adib Fikri Akmal Azim Ikhwan Luqman Mirul Nazmi Qayyum Razin Syahmi Taufiq Umair Wafi Yazid Zuhair Tuah Jebat Rimau Badang Hang Harimau Kris Lang Aimanz Shazz Amirr Fariz Hafizz Zaidd Kamil Rayyan Idlan Arif Aqil Hazwan Imran Khai Naim Putera Sufi Wan Zaim'.split(' '),
+PH:'Kiel Renz Jomar Carlo Migz Paolo Ken Rhed Nico Marky Jayzee Dindo Bong Jepoy Tonyo Jaycee Aldrin Neil Dexter Lance Justin Mhark Clarence Gio Enzo Raffy Bryle Cholo Dave Elmo Ferds Gab Kidlat Agila Lakan Bagwis Bakal Tamaraw Hari Kuya Pogi Jhon Rey Bogs Erwin Zander Tope Vince Wally Yuri Jarell Kobe Lemuel Mico Nathaniel Orly'.split(' '),
+TH:'Ton Boss Tle Pat Tee Aek Beam Bank Best Boom Champ Dew Earth First Gun Ice Jay Kong Mark Nine Oat Pond Prem Sky Tul Win Zen Nut Ohm Pun Peak Sean Tay Fluke Guy Hin Kit Max Naga Singh Krit Arm Bas Chai Dome Ek Fong Ginn Hug Tarn Pae Mo Nong Joke Mike Kaow Titan Bright Billy Gus'.split(' '),
+BR:'Lucao Zezinho Biel Caua Davi Gui Kaio Leozin Mateus Pedrin Rafa Tiago Vitao Xandao Jota Dudu Gabz Kadu Bruxo Lobo Onca Fera Raio Sombra Tubarao Maluco Brabo Cabeca Diabo Faisca Gigante Hulk Jaguar Furia Trovao Pantera Samba Tigrao Vulcao Zeus Dragao Falcao Lince'.split(' '),
+TR:'Emre Kaan Efe Burak Arda Mert Yigit Onur Berk Cem Deniz Eren Furkan Hakan Kerem Baris Oguz Tolga Umut Yusuf Zafer Kartal Aslan Bora Kurt Tugra Yildiz Bozkurt Simsek Fırtına Kaplan Yilmaz Ates Demir Celik Dogan Gokhan Ilker Murat Selcuk Tarik Volkan'.replace('Fırtına','Firtina').split(' '),
+JP:'Haru Ren Sora Kaito Riku Yuto Hayato Daichi Shun Taiga Kenji Ryo Akira Kazuki Takumi Kuro Raijin Shiro Souta Yamato Kaede Itsuki Minato Nagi Hiro Jin Kou Maru Nori Orochi Ryu Sho Tora Yuki Zero Kage Hayabusa Ronin Shinobi Oni Kitsune Tengu Katana Kenshin Tetsu'.split(' '),
+US:'Jaxon Chad Blake Tyler Ace Hunter Colt Dusty Maverick Rex Trey Wyatt Zane Brody Cash Dex Knox Jett Ryder Slade Tank Viper Bronco Duke Rocket Stryker Chase Mason Logan Cody Dalton Grant Hawk Jinx Kyle Lux Nash Ollie Pike Quade Reed Sully Tex'.split(' ')
+};
+var NAMES=NICK.ID,NAMES2=[];
+function nickPool(reg,rng){
+  var b=NICK[reg]||NICK.ID,sf=['x','z','ii','7','xd'],out=[];
+  for(var i=sf.length-1;i>=0;i--)out=out.concat(shuffle(b.map(function(n){return n+sf[i];}),rng));
+  return out.concat(shuffle(b.slice(),rng));
+}
+function nickFrom(reg,rng,used){
+  var b=NICK[reg]||NICK.ID,sf=['x','z','ii','7','xd'];
+  for(var t=0;t<60;t++){var n=b[Math.floor(rng()*b.length)];if(!used[n])return n;}
+  for(var t2=0;t2<200;t2++){var n2=b[Math.floor(rng()*b.length)]+sf[t2%5]+(t2>60?t2:'');if(!used[n2])return n2;}
+  return 'Pemain'+Math.floor(rng()*99999);
+}
 function genPlayer(rng,team,role,starter,used,idx,pool,nm){
   var base=11.8+(team.prestige-60)*.11-(starter?0:1.8);
   var talent=(rng()-.5)*3;
@@ -715,8 +739,13 @@ function genPlayer(rng,team,role,starter,used,idx,pool,nm){
     var v=base+talent+(rng()+rng()-1)*2.6+((BIAS[role]||{})[k]||0);
     a[k]=clamp(Math.round(v),3,20);
   });
+  var reg=team.reg||(rng()<.13?['PH','MY','SG','TH'][Math.floor(rng()*4)]:'ID');
   var name=nm;
-  if(!name){var gtry=0;do{name=pool.length?pool.pop():('Pemain'+(idx+100)+(gtry++));}while(used[name]);}
+  if(!name){
+    if(reg!=='ID'&&!team.reg&&reg!=='SG')name=nickFrom(reg,rng,used);
+    else if(reg==='SG'&&!team.reg)name=nickFrom('MY',rng,used);
+    else{var gtry=0;do{name=pool.length?pool.pop():nickFrom(reg,rng,used);}while(used[name]&&gtry++<400);}
+  }
   used[name]=1;
   var age=17+Math.floor(rng()*12);
   var ovr=ovrOf(role,a);
@@ -727,12 +756,12 @@ function genPlayer(rng,team,role,starter,used,idx,pool,nm){
   return {
     id:team.id+'-'+idx,name:name,role:role,starter:starter,age:age,a:a,ovr:ovr,pot:pot,
     morale:Math.round(58+rng()*34),form:Math.round((6+rng()*2.4)*10)/10,
-    salary:Math.max(8,Math.round(ovr*ovr/60)),contract:1+Math.floor(rng()*3),pool:heroes,reg:(rng()<.13?['PH','MY','SG','TH'][Math.floor(rng()*4)]:'ID')
+    salary:Math.max(8,Math.round(ovr*ovr/60)),contract:1+Math.floor(rng()*3),pool:heroes,reg:reg
   };
 }
 function genWorld(seed,yr){
   var rng=mulberry32(seed);
-  var pool=shuffle(NAMES.slice(),rng);
+  var pool=nickPool('ID',rng);
   var used={};
   var teams=TEAM_DEF.map(function(d){
     var prestige=clamp(d.p+Math.round((rng()-.5)*6),55,90);
@@ -796,7 +825,7 @@ var AV={
   skin:['#f6d5b8','#e8b98f','#d49a6a','#b07848','#8a5a36','#5e3b22'],
   hair:['#15110f','#3a2a1e','#6b4426','#a8742e','#d9b25c','#8d8d92','#c2412d','#3b6fd4'],
   oc:['#4aa8ff','#ef5b5b','#3ecf8e','#f2b33d','#a78bfa','#f472b6','#e5e7eb','#1f2937'],
-  hs:['Botak','Cepak','Rapi','Samping','Mohawk','Panjang','Kuncir','Keriting','Hijab'],
+  hs:['Botak','Cepak','Rapi','Samping','Mohawk','Keriting'],
   gl:['Tanpa','Bulat','Kotak','Hitam'],
   ac:['Tanpa','Headset','Topi','Beanie'],
   bd:['Tanpa','Tipis','Jenggot'],
@@ -808,28 +837,31 @@ function avRng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t
 function avPickW(r,w){var x=r(),s=0;for(var i=0;i<w.length;i++){s+=w[i];if(x<s)return i;}return w.length-1;}
 function avRandom(seed,player){
   var r=avRng(avHash(seed));
-  return {sk:avPickW(r,[.07,.28,.35,.2,.08,.02]),hs:avPickW(r,player?[.06,.2,.22,.2,.05,.06,.06,.15,0]:[.05,.15,.2,.18,.05,.07,.05,.1,.15]),hc:avPickW(r,[.45,.2,.1,.06,.04,.04,.06,.05]),
-    gl:avPickW(r,[.8,.07,.08,.05]),ac:avPickW(r,player?[.6,.34,.04,.02]:[.7,.15,.1,.05]),bd:avPickW(r,[.8,.12,.08]),of:player?0:avPickW(r,[.3,.3,.2,.2]),oc:avPickW(r,[.2,.15,.15,.1,.1,.1,.1,.1])};
+  return {v:2,sk:avPickW(r,[.07,.28,.35,.2,.08,.02]),hs:avPickW(r,[.07,.22,.26,.22,.07,.16]),hc:avPickW(r,[.45,.2,.1,.06,.04,.04,.06,.05]),
+    gl:avPickW(r,[.8,.07,.08,.05]),ac:avPickW(r,player?[.6,.34,.04,.02]:[.7,.15,.1,.05]),bd:player?0:avPickW(r,[.7,.18,.12]),of:player?0:avPickW(r,[.3,.3,.2,.2]),oc:avPickW(r,[.2,.15,.15,.1,.1,.1,.1,.1])};
 }
-function avFor(p,t){var c=avRandom('p'+p.id,true);c.col=t&&t.color;return c;}
+var JCOL={nav:'#f5e500',bgt:'#e11d1d',evz:'#e01b1b',tlq:'#1e3a8a',rrq:'#ff8c1a',onk:'#ffc800',dwu:'#ffd21f',alt:'#8b1a1a',gkf:'#9b1c1c'};
+function jerseyCol(t){return t?(JCOL[t.id]||t.color):'#5d6b7e';}
+function avFor(p,t){var c=avRandom('p'+p.id,true);c.col=jerseyCol(t);c.pl=1;c.jt=!t?'default':(JCOL[t.id]?t.id:'');return c;}
+function avFix(c){if(!c.v){var m={0:0,1:1,2:2,3:3,4:4,5:2,6:1,7:5,8:2};c.hs=m[c.hs]==null?2:m[c.hs];c.v=2;}return c;}
 function avSvg(c){
+  avFix(c);if(c.pl)c.bd=0;
   var skin=AV.skin[c.sk]||AV.skin[1],hair=AV.hair[c.hc]||AV.hair[0],oc=c.col||AV.oc[c.oc]||AV.oc[0],hs=c.hs,cap=(c.ac===2||c.ac===3),o='';
   var dk='#000',wh='#fff';
   var ink=function(col){var n=parseInt(col.slice(1),16);return ((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)>150?'#1b222c':'#f3f6fa';}(oc);
   o+='<rect width="100" height="100" fill="#10161e"/><rect width="100" height="100" fill="'+oc+'" opacity=".2"/><ellipse cx="50" cy="38" rx="34" ry="34" fill="'+oc+'" opacity=".12"/>';
   /* rambut belakang */
-  if(hs===5)o+='<path d="M29 38C27 16 42 10 50 10C58 10 73 16 71 38L73 66C70 70 64 70 62 63L38 63C36 70 30 70 27 66Z" fill="'+hair+'"/>';
-  if(hs===7&&!cap)o+='<g fill="'+hair+'"><circle cx="33" cy="30" r="9"/><circle cx="41" cy="19" r="10"/><circle cx="53" cy="16" r="10"/><circle cx="64" cy="22" r="10"/><circle cx="69" cy="33" r="8"/><circle cx="31" cy="40" r="6"/><circle cx="69" cy="42" r="6"/></g>';
-  if(hs===8)o+='<path d="M27 44C25 18 40 10 50 10C60 10 75 18 73 44C73 58 66 66 62 70L38 70C34 66 27 58 27 44Z" fill="'+oc+'"/>';
+  if(hs===5&&!cap)o+='<g fill="'+hair+'"><circle cx="33" cy="30" r="9"/><circle cx="41" cy="19" r="10"/><circle cx="53" cy="16" r="10"/><circle cx="64" cy="22" r="10"/><circle cx="69" cy="33" r="8"/><circle cx="31" cy="40" r="6"/><circle cx="69" cy="42" r="6"/></g>';
+  if(0)o+='<path d="M27 44C25 18 40 10 50 10C60 10 75 18 73 44C73 58 66 66 62 70L38 70C34 66 27 58 27 44Z" fill="'+oc+'"/>';
   /* badan */
   var tor='M12 100C12 80 26 70 50 68C74 70 88 80 88 100Z';
-  if(hs===8){o+='<path d="'+tor+'" fill="'+oc+'"/>';}
-  else if(c.of===3){o+='<path d="'+tor+'" fill="#27303c"/><path d="M40 68L50 100L60 68Z" fill="#f1f4f8"/><path d="M50 74L46 100H54Z" fill="'+oc+'"/><path d="M40 68L33 100L50 84Z M60 68L67 100L50 84Z" fill="#344052"/>';}
+  if(c.of===3){o+='<path d="'+tor+'" fill="#27303c"/><path d="M40 68L50 100L60 68Z" fill="#f1f4f8"/><path d="M50 74L46 100H54Z" fill="'+oc+'"/><path d="M40 68L33 100L50 84Z M60 68L67 100L50 84Z" fill="#344052"/>';}
   else if(c.of===2){o+='<path d="'+tor+'" fill="'+oc+'"/><path d="M50 74V100" stroke="'+dk+'" stroke-opacity=".25" stroke-width="1.5"/><circle cx="50" cy="84" r="1.4" fill="'+dk+'" opacity=".35"/><circle cx="50" cy="93" r="1.4" fill="'+dk+'" opacity=".35"/>';}
   else if(c.of===1){o+='<path d="'+tor+'" fill="'+oc+'"/><path d="M34 69Q50 82 66 69" fill="none" stroke="'+dk+'" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/><path d="M45 78V92M55 78V92" stroke="'+ink+'" stroke-width="1.6" stroke-linecap="round"/>';}
   else{o+='<path d="'+tor+'" fill="'+oc+'"/><path d="M12 100C12 84 18 76 28 72L30 100Z M88 100C88 84 82 76 72 72L70 100Z" fill="'+wh+'" opacity=".16"/><path d="M42 68L50 78L58 68" fill="none" stroke="'+ink+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>';}
+  if(c.jt)o+='<image href="assets/jerseys/'+c.jt+'.svg" x="0" y="0" width="100" height="100"/>';
   /* leher dan kepala */
-  if(hs!==8)o+='<path d="M43 52h14v18C54 76 46 76 43 70Z" fill="'+skin+'"/><path d="M43 60C48 66 52 66 57 60V56H43Z" fill="'+dk+'" opacity=".16"/>';
+  if(1)o+='<path d="M43 52h14v18C54 76 46 76 43 70Z" fill="'+skin+'"/><path d="M43 60C48 66 52 66 57 60V56H43Z" fill="'+dk+'" opacity=".16"/>';
   else o+='<path d="M30 66C36 73 64 73 70 66L75 84C62 90 38 90 25 84Z" fill="'+oc+'"/><path d="M30 66C36 73 64 73 70 66" fill="none" stroke="'+dk+'" stroke-opacity=".22" stroke-width="2"/>';
   o+='<ellipse cx="33.5" cy="43" rx="3" ry="5" fill="'+skin+'"/><ellipse cx="66.5" cy="43" rx="3" ry="5" fill="'+skin+'"/><ellipse cx="33.5" cy="43" rx="3" ry="5" fill="'+dk+'" opacity=".1"/><ellipse cx="66.5" cy="43" rx="3" ry="5" fill="'+dk+'" opacity=".1"/>';
   o+='<ellipse cx="50" cy="40" rx="17" ry="20" fill="'+skin+'"/><path d="M36 52C42 62 58 62 64 52C60 58 40 58 36 52Z" fill="'+dk+'" opacity=".1"/>';
@@ -838,15 +870,13 @@ function avSvg(c){
   if(c.bd===2)o+='<path d="M33 44C33 60 42 66 50 66C58 66 67 60 67 44C63 54 57 55 50 55C43 55 37 54 33 44Z" fill="'+hair+'"/>';
   /* rambut depan */
   var top={1:'M33.5 38C33 22 42 17 50 17C58 17 67 22 66.5 38C62 31 56 28 50 28C44 28 38 31 33.5 38Z',2:'M32 40C30 20 42 14 51 14C62 14 70 22 68 40C65 30 58 25 46 25C40 25 35 31 32 40Z',3:'M32 40C30 18 46 12 56 15C66 18 70 28 68 40C64 28 52 24 42 28C38 31 34 36 32 40Z'};
-  if(cap&&(hs===4||hs===6||hs===7||hs===2||hs===3))o+='<path d="'+top[1]+'" fill="'+hair+'"/>';
+  if(cap&&(hs===4||hs===5||hs===2||hs===3))o+='<path d="'+top[1]+'" fill="'+hair+'"/>';
   else if(!cap){
     if(hs===1||hs===2||hs===3)o+='<path d="'+top[hs]+'" fill="'+hair+'"/>';
     if(hs===4)o+='<path d="'+top[1]+'" fill="'+hair+'" opacity=".4"/><path d="M44 24C44 11 47 6 50 5C53 6 56 11 56 24C54 21 46 21 44 24Z" fill="'+hair+'"/>';
-    if(hs===5)o+='<path d="'+top[3]+'" fill="'+hair+'"/>';
-    if(hs===6)o+='<path d="'+top[2]+'" fill="'+hair+'"/><circle cx="50" cy="11" r="7" fill="'+hair+'"/><rect x="45" y="17" width="10" height="3" rx="1.5" fill="'+oc+'"/>';
-    if(hs===7)o+='<path d="'+top[1]+'" fill="'+hair+'"/>';
+    if(hs===5)o+='<path d="'+top[1]+'" fill="'+hair+'"/>';
   }
-  if(hs===8)o+='<path d="M32 36C33 22 42 17 50 17C58 17 67 22 68 36C62 27 38 27 32 36Z" fill="'+oc+'"/><path d="M32 36C38 27 62 27 68 36" fill="none" stroke="'+dk+'" stroke-opacity=".2" stroke-width="1.5"/>';
+  if(0)o+='<path d="M32 36C33 22 42 17 50 17C58 17 67 22 68 36C62 27 38 27 32 36Z" fill="'+oc+'"/><path d="M32 36C38 27 62 27 68 36" fill="none" stroke="'+dk+'" stroke-opacity=".2" stroke-width="1.5"/>';
   /* kacamata */
   if(c.gl===1)o+='<g fill="'+wh+'" fill-opacity=".14" stroke="#14181f" stroke-width="1.7"><circle cx="42.5" cy="41" r="5.6"/><circle cx="57.5" cy="41" r="5.6"/></g><path d="M48 40.5Q50 39 52 40.5M36.9 40L33 40M63.1 40L67 40" fill="none" stroke="#14181f" stroke-width="1.5"/>';
   if(c.gl===2)o+='<g fill="'+wh+'" fill-opacity=".14" stroke="#14181f" stroke-width="1.7"><rect x="36" y="36.5" width="12.4" height="9" rx="2"/><rect x="51.6" y="36.5" width="12.4" height="9" rx="2"/></g><path d="M48.4 40.5H51.6M36 40H33M64 40H67" fill="none" stroke="#14181f" stroke-width="1.5"/>';
@@ -878,7 +908,7 @@ function avEditModal(){
 /* Asset gambar: taruh di assets/teams/<id>.png dan assets/heroes/<nama-hero>.png. Bila tidak ada, tampilan teks lama dipakai. */
 var IMGLOAD=' onload="this.parentNode.classList.add(\'hasimg\')" onerror="this.remove()"';
 function heroSlug(h){return h.name.toLowerCase().replace(/[^a-z0-9]/g,'');}
-function badge(t,sm){return '<span class="badge'+(sm?' sm':'')+'" style="--c:'+t.color+'">'+t.tag+'<img class="aimg" alt="" src="assets/teams/'+esc(t.id)+'.png"'+IMGLOAD+'></span>';}
+function badge(t,sm){return '<span class="badge b-'+esc(t.id)+(sm?' sm':'')+'" style="--c:'+t.color+'">'+t.tag+'<img class="aimg" alt="" src="assets/teams/'+esc(t.id)+'.png"'+IMGLOAD+'></span>';}
 function rolePill(r){return '<span class="rp r-'+r+'">'+r+'</span>';}
 function bar(v,max,color,w){return '<span class="bar'+(w?' w':'')+'" style="'+(color?'--c:'+color+';':'')+'"><i style="width:'+Math.round(v/max*100)+'%"></i></span>';}
 function arrow(on,dir){return on?(dir<0?' ▾':' ▴'):'';}
@@ -983,13 +1013,13 @@ function buildCustomTeam(name,tag,color,teams){
 
 /* ───────── Layar game ───────── */
 var NAV=[['home','Beranda'],['squad','Squad'],['transfer','Transfer'],['club','Klub'],['match','Match'],['heroes','Hero'],['league','Liga'],['save','Simpan']];
-var ICONS={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',squad:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 2 4.5 5"/>',heroes:'<path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z"/>',league:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 13v4M8 21h8M10 17h4"/>',transfer:'<path d="M4 8h14l-3-3M20 16H6l3 3"/>',club:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>',match:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/>',save:'<path d="M5 3h12l3 3v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>'};
+var ICONS={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',squad:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 2 4.5 5"/>',heroes:'<path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z"/>',league:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 13v4M8 21h8M10 17h4"/>',transfer:'<path d="M4 8h14l-3-3M20 16H6l3 3"/>',club:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>',match:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/>',save:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
 function gameScreen(){
   var t=myTeam();
   var payroll=t.players.reduce(function(a,p){return a+p.salary;},0);
   $app.innerHTML=
    '<div class="top"><div class="who">'+badge(t)+avatar(coachAv(),'xs')+'<div><b>'+esc(t.name)+'</b><span class="mut">Coach '+esc(S.coach)+'</span></div></div>'+
-   '<div class="stats"><span>Season <b>'+S.season+'</b></span><span>Pekan <b>'+Math.min(S.lg.week+1,S.lg.fx.length)+'/'+S.lg.fx.length+'</b></span><span>Budget <b class="num">'+rp(t.budget)+'</b></span><span>Gaji <b class="num">'+rp(payroll)+'/bln</b></span></div></div>'+
+   '<div class="stats"><span><b>'+sLbl(S.season)+'</b></span><span>Pekan <b>'+Math.min(S.lg.week+1,S.lg.fx.length)+'/'+S.lg.fx.length+'</b></span><span>Budget <b class="num">'+rp(t.budget)+'</b></span><span>Gaji <b class="num">'+rp(payroll)+'/bln</b></span></div></div>'+
    '<div class="shell"><nav class="nav" aria-label="Menu">'+
    NAV.map(function(n){return '<button data-act="nav" data-v="'+n[0]+'" aria-label="'+n[1]+'" title="'+n[1]+'"'+(ui.view===n[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n[0]]||'')+'</svg>'+((n[0]==='home'&&ui.view!=='home'&&S.off&&S.off.length)?'<i class="dot"></i>':'')+'</button>';}).join('')+
    '</nav><main id="view"></main></div>';
@@ -1040,7 +1070,7 @@ function newInboxCached(){if(_inboxFor!==S){_inbox=newInbox(myTeam());_inboxFor=
 
 
 /* ───────── Transfer & Kontrak (region Indonesia) ───────── */
-var NAMES2=('Rexy Zhafir Bagas Cahya Dewa Erik Fadil Gibran Haikal Ivan Jovan Kaito Lazuardi Mahesa Nathan Orion Prabu Quin Rendra Surya Tirta Ulil Vikri Wisnu Xavi Yoshi Zein Aksa Bintang Candra Dafa Elvan Farhan Gema Hasbi Indra Jaya Khalid Lukas Mirza Nazril Okta Pasha Raiden Sabda Tristan Ubay Varel Wahyu Yusuf Zahid Ardi Bhaskara Cokro Danu Erlangga Fathir').split(' ');
+var OLD_NAMES2=('Rexy Zhafir Bagas Cahya Dewa Erik Fadil Gibran Haikal Ivan Jovan Kaito Lazuardi Mahesa Nathan Orion Prabu Quin Rendra Surya Tirta Ulil Vikri Wisnu Xavi Yoshi Zein Aksa Bintang Candra Dafa Elvan Farhan Gema Hasbi Indra Jaya Khalid Lukas Mirza Nazril Okta Pasha Raiden Sabda Tristan Ubay Varel Wahyu Yusuf Zahid Ardi Bhaskara Cokro Danu Erlangga Fathir').split(' ');
 var MAXR=10;
 var REGIONS=[['ID','Indonesia',1],['MY','Malaysia',0],['PH','Filipina',0],['TH','Thailand',0],['GL','Global',0]];
 function regName(c){var r=REGIONS.filter(function(x){return x[0]===c;})[0];return r?r[1]:c;}
@@ -1052,15 +1082,18 @@ function pVal(p){
 }
 function askPrice(p){return Math.round(pVal(p)*(p.starter?1.25:1.05)/10)*10;}
 function faFee(p){return Math.max(10,Math.round(pVal(p)*(p.xr?.5:.2)/10)*10);}
-function uniqueName(rng){
-  var used={};S.teams.forEach(function(t){t.players.forEach(function(p){used[p.name]=1;});});S.tr.fa.forEach(function(p){used[p.name]=1;});
-  var c=NAMES.concat(NAMES2).filter(function(n){return !used[n];});
-  return c.length?c[Math.floor(rng()*c.length)]:'Pemain'+S.tr.nid;
+function allNameSet(){
+  var used={};
+  S.teams.concat(S.xt||[]).forEach(function(t){t.players.forEach(function(p){used[p.name]=1;});});
+  S.tr.fa.forEach(function(p){used[p.name]=1;});
+  var xf=S.tr.xf||{};for(var k in xf)xf[k].forEach(function(p){used[p.name]=1;});
+  return used;
 }
-function mkPlayer(rng,role,prestige,teamId,starter){
-  var nm=uniqueName(rng),id=teamId+'-'+(S.tr.nid++);
+function uniqueName(rng,reg){return nickFrom(reg||'ID',rng,allNameSet());}
+function mkPlayer(rng,role,prestige,teamId,starter,reg0){
+  var reg=reg0||(rng()<.1?['PH','MY','TH'][Math.floor(rng()*3)]:'ID'),nm=uniqueName(rng,reg),id=teamId+'-'+(S.tr.nid++);
   var p=genPlayer(rng,{id:teamId,prestige:prestige},role,starter,{},0,[],nm);
-  p.id=id;if(!p.reg)p.reg='ID';return p;
+  p.id=id;p.reg=reg;return p;
 }
 function ensureTransfer(){
   S.tr=S.tr||null;
@@ -1332,14 +1365,13 @@ function bindHeroSearch(){
 }
 
 function saveView(){
-  var json=JSON.stringify(S);
   var msg=ui.importMsg?'<p class="'+(ui.importMsg[0]?'ok':'err')+'">'+esc(ui.importMsg[1])+'</p>':'';
   return '<div class="vhead"><h2>Simpan</h2><p>'+esc(ui.saveMsg||'Karier tersimpan otomatis saat kamu pindah menu.')+'</p></div>'+
     '<div class="stack">'+sndPanel()+
     '<section class="panel"><h3>Simpan di perangkat</h3><div class="pb"><div class="btnrow"><button class="btn pri" data-act="savenow">Simpan sekarang</button><button class="btn" data-act="totitle">Ke menu utama</button></div>'+
-    '<p class="note">Save tersimpan di browser ini. Untuk pindah perangkat atau akun, unduh file save .json lalu muat lewat menu Impor (atau salin teks ekspor di bawah).</p></div></section>'+
-    '<section class="panel"><h3>Ekspor</h3><div class="pb"><div class="btnrow" style="margin-bottom:8px"><button class="btn pri" data-act="dlsave">Unduh file save (.json)</button></div><textarea id="exp" readonly aria-label="Data save">'+esc(json)+'</textarea><div class="btnrow" style="margin-top:8px"><button class="btn" data-act="copyexp">Salin teks</button><span id="copymsg" class="note"></span></div></div></section>'+
-    '<section class="panel"><h3>Impor</h3><div class="pb"><input id="impf" type="file" accept=".json,application/json" aria-label="File save JSON"><p class="note">atau tempel teks JSON:</p><textarea id="imp" placeholder="Tempel teks save di sini" aria-label="Impor save"></textarea><div class="btnrow" style="margin-top:8px"><button class="btn" data-act="doimport">Muat save</button></div>'+msg+'</div></section>'+
+    '<p class="note">Save tersimpan di browser ini. Untuk pindah perangkat atau akun, unduh file save .json lalu muat lewat menu Impor.</p></div></section>'+
+    '<section class="panel"><h3>Ekspor</h3><div class="pb"><div class="btnrow" style="margin-bottom:8px"><button class="btn pri" data-act="dlsave">Unduh file save (.json)</button></div><p class="note">Save diekspor sebagai file .json.</p></div></section>'+
+    '<section class="panel"><h3>Impor</h3><div class="pb"><input id="impf" type="file" accept=".json,application/json" aria-label="File save JSON"><p class="note">Pilih file save .json untuk memuatnya.</p>'+msg+'</div></section>'+
     '<section class="panel"><h3>Zona bahaya</h3><div class="pb"><button class="btn danger" data-act="reset">'+(ui.resetArm?'Klik lagi untuk hapus karier':'Hapus karier')+'</button></div></section>'+
     '</div>';
 }
@@ -1441,6 +1473,23 @@ function initLeague(){
 }
 var TEAM_REN={};TEAM_DEF.forEach(function(d){TEAM_REN[d.id]=d;});
 function renameTeams(){S.teams.forEach(function(t){var d=TEAM_REN[t.id];if(d){t.name=d.name;t.tag=d.tag;}});}
+function renamePlayersOnce(){
+  if(S.namev>=3)return;S.namev=3;
+  var rng=mulberry32((S.seed||1)+4242),used=allNameSet(),keep={};NICK.ID.forEach(function(n){keep[n]=1;});
+  var oldSet={};(OLD_NAMES.concat(OLD_NAMES2)).forEach(function(n){oldSet[n]=1;});
+  var ren={};
+  function fix(t,p){
+    var reg=p.reg||'ID',old=p.name;
+    var need=reg!=='ID'?!(NICK[reg]&&NICK[reg].some(function(n){return old===n||old.indexOf(n)===0;})):(oldSet[old]&&!keep[old]);
+    if(!need)return;
+    var nn=nickFrom(reg==='SG'?'MY':reg,rng,used);used[nn]=1;p.name=nn;ren[(t?t.id:'')+'|'+old]=nn;
+  }
+  S.teams.forEach(function(t){t.players.forEach(function(p){fix(t,p);});});
+  (S.xt||[]).forEach(function(t){t.players.forEach(function(p){fix(t,p);});});
+  S.tr.fa.forEach(function(p){fix(null,p);});
+  var xf=S.tr.xf||{};for(var k in xf)xf[k].forEach(function(p){fix(null,p);});
+  if(S.lg&&S.lg.st){var np={};Object.keys(S.lg.st.p).forEach(function(key){var o=S.lg.st.p[key],nk=ren[o.tid+'|'+o.n];if(nk){o.n=nk;np[o.tid+'|'+nk]=o;}else np[key]=o;});S.lg.st.p=np;}
+}
 function ensureLeague(){renameTeams();if(!S.lg)initLeague();if(!S.lg.strat)S.lg.strat={tempo:'balanced',focus:'tf'};}
 
 /* Urutan Turnamen MLBB (20 langkah: 5 Ban + 5 Pick per tim)
@@ -2557,7 +2606,11 @@ function offerAct(kind,oid){
   if(kind==='offrej'){S.off.splice(i,1);ui.cMsg='Tawaran '+b.tag+' untuk '+p.name+' ditolak.';return;}
   if(kind==='offctr'){if(o.ctr)return;o.ctr=1;var na=roundK(o.amt*1.15);if(b.budget>=na&&Math.random()<.55){o.amt=na;ui.cMsg=b.tag+' menyetujui harga baru '+rp(na)+'.';}else{S.off.splice(i,1);ui.cMsg=b.tag+' menarik tawarannya.';}return;}
   var bl=trBlock();if(bl){ui.cMsg=bl;return;}
-  if(my.players.filter(function(x){return x.role===p.role;}).length<2){ui.cMsg='Kamu butuh pemain pengganti di role '+p.role+' dulu.';return;}
+  var repl=null;
+  if(my.players.filter(function(x){return x.role===p.role&&x!==p;}).length<1){
+    repl=S.tr.fa.filter(function(x){return x.role===p.role;}).sort(function(x,y){return y.ovr-x.ovr;})[0];
+    if(!repl||my.budget+o.amt<faFee(repl)){ui.cMsg='Tidak bisa dijual: tidak ada pengganti di role '+p.role+' yang terjangkau di free agent.';return;}
+  }
   if(b.budget<o.amt){S.off.splice(i,1);ui.cMsg=b.tag+' kehabisan dana.';return;}
   if(w[0]==='tidak'||(w[0]==='ragu'&&pHash(p)<0)){S.off.splice(i,1);p.morale=Math.max(30,p.morale-5);ui.cMsg=p.name+' menolak pindah ke '+b.tag+' dan kecewa karena mau dijual.';return;}
   my.players=my.players.filter(function(x){return x!==p;});p.starter=false;b.players.push(p);
@@ -2565,6 +2618,7 @@ function offerAct(kind,oid){
   my.budget+=o.amt;b.budget-=o.amt;fixLineup(my);autoLineup(b);
   S.off=S.off.filter(function(x){return x.pid!==p.id;});
   trLog('Menjual '+p.name+' ke '+b.tag+' seharga '+rp(o.amt)+'.');ui.cMsg=p.name+' resmi pindah ke '+b.name+'. Pemasukan '+rp(o.amt)+'.';
+  if(repl){var rs=signFA(repl.id);ui.cMsg+=rs[0]?' Pengganti otomatis: '+repl.name+' (free agent, OVR '+repl.ovr+').':' '+rs[1];}
 }
 function offersHTML(){
   if(!S.off.length)return '';
@@ -2573,7 +2627,7 @@ function offersHTML(){
     var bt=function(a,l,c,d){return '<button class="btn'+(c?' pri':'')+'" data-act="'+a+'" data-id="'+o.id+'"'+(d?' disabled':'')+'>'+l+'</button>';};
     return '<div class="pb" style="border-top:1px solid var(--line)"><p>'+badge(b,true)+' <b>'+esc(b.name)+'</b> menawar '+rolePill(p.role)+' <b>'+esc(p.name)+'</b> (OVR '+p.ovr+', umur '+p.age+(p.starter?', starter':'')+') seharga <b>'+rpExact(o.amt)+'</b> <span class="mut">(nilai pasar '+rpExact(pVal(p))+')</span></p>'+(o.say?'<p class="note">'+esc(p.name)+': “'+esc(o.say)+'”</p>':'')+'<div class="btnrow">'+bt('offacc','Terima',1)+bt('offtalk','Diskusi dengan pemain')+bt('offctr','Minta +15%',0,o.ctr)+bt('offrej','Tolak')+'</div></div>';
   }).join('');
-  return '<section class="panel" style="margin-bottom:14px"><h3>Tawaran masuk untuk pemainmu</h3>'+rows+'<p class="note" style="padding:0 14px 10px">Tawaran hangus saat bursa tutup. Pemain bisa menolak pindah. Negosiasi harga kini memakai nominal rupiah presisi; tawaran terlalu rendah berulang kali mengurangi kesabaran klub dan dapat memicu jeda negosiasi 3 pekan.</p></section>';
+  return '<section class="panel" style="margin-bottom:14px"><h3>Tawaran masuk untuk pemainmu</h3>'+(ui.cMsg?'<p class="note" style="padding:8px 14px 0"><b>'+esc(ui.cMsg)+'</b></p>':'')+rows+'<p class="note" style="padding:0 14px 10px">Tawaran hangus saat bursa tutup. Pemain bisa menolak pindah. Negosiasi harga kini memakai nominal rupiah presisi; tawaran terlalu rendah berulang kali mengurangi kesabaran klub dan dapat memicu jeda negosiasi 3 pekan.</p></section>';
 }
 
 /* ───────── v11: counter & sinergi hero, loan ───────── */
@@ -2958,7 +3012,7 @@ async function dlSave(){
     }
     else if(d){await d.save({filename:name,data:txt});ui.saveMsg='File save dikirim ke unduhanmu: '+name;}
     else{var b=new Blob([txt],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);ui.saveMsg='File save diunduh: '+name;}
-  }catch(e){ui.saveMsg=(e&&e.code==='declined')?'Unduhan dibatalkan.':'Unduhan gagal. Salin teks ekspor di bawah.';}
+  }catch(e){ui.saveMsg=(e&&e.code==='declined')?'Unduhan dibatalkan.':'Unduhan gagal. Coba lagi.';}
   if(ui.screen==='game')renderView();
 }
 function importText(txt){
@@ -3004,6 +3058,7 @@ function ensureSeason(){
   if(!S.hist)S.hist=[];
   if(S.conf==null)S.conf=60;
   ensureIntl();
+  renamePlayersOnce();
 }
 function lgTable(){var L=S.lg;return S.teams.slice().sort(function(a,b){var x=L.tb[a.id],y=L.tb[b.id];return (y.mw-x.mw)||((y.gw-y.gl)-(x.gw-x.gl))||(y.gw-x.gw)||(b.prestige-a.prestige);});}
 function payOf(t){return t.players.reduce(function(a,p){return a+p.salary;},0);}
@@ -3129,7 +3184,7 @@ var INTL_INFO={MST:{name:'MST',full:'Mid Season Tournament',n:8,per:2,prize:[240
 function refreshXF(){
   var rng=mulberry32((S.seed||1)*13+S.season*101+5);S.tr.xf={MY:[],PH:[],TH:[]};
   ['MY','PH','TH'].forEach(function(rg){
-    for(var i=0;i<8;i++){var p=mkPlayer(rng,ROLES[i%5].k,60+Math.round(rng()*22),'xf'+rg,false);p.reg=rg;p.contract=0;p.xr=1;S.tr.xf[rg].push(p);}
+    for(var i=0;i<8;i++){var p=mkPlayer(rng,ROLES[i%5].k,60+Math.round(rng()*22),'xf'+rg,false,rg);p.contract=0;p.xr=1;S.tr.xf[rg].push(p);}
   });
 }
 function ensureIntl(){
@@ -3138,10 +3193,10 @@ function ensureIntl(){
   var haveIds={};S.xt.forEach(function(t){haveIds[t.id]=1;});
   var missing=false;Object.keys(INTL_DEF).forEach(function(rg){INTL_DEF[rg].forEach(function(d){if(!haveIds[d[0]])missing=true;});});
   if(missing){
-    var rng=mulberry32((S.seed||1)+777+S.xt.length),used={},pool=shuffle(NAMES.concat(NAMES2).concat(NAMES.concat(NAMES2).map(function(n){return n+'ii';})),rng);
+    var rng=mulberry32((S.seed||1)+777+S.xt.length),used={},pool0=1;
     S.teams.forEach(function(t){t.players.forEach(function(p){used[p.name]=1;});});
     S.xt.forEach(function(t){t.players.forEach(function(p){used[p.name]=1;});});
-    Object.keys(INTL_DEF).forEach(function(rg){INTL_DEF[rg].forEach(function(d){if(haveIds[d[0]])return;
+    Object.keys(INTL_DEF).forEach(function(rg){var pool=nickPool(rg,rng);INTL_DEF[rg].forEach(function(d){if(haveIds[d[0]])return;
       var t={id:d[0],name:d[1],tag:d[2],color:d[3],reg:rg,prestige:d[4]+Math.round((rng()-.5)*4),budget:1000,players:[],exp:'',staff:makeStaff(rng)},idx=0;
       ROLES.forEach(function(r){var q=genPlayer(rng,t,r.k,true,used,idx++,pool);q.reg=rg;t.players.push(q);});
       for(var i=0;i<2;i++){var q=genPlayer(rng,t,ROLES[i*2].k,false,used,idx++,pool);q.reg=rg;t.players.push(q);}
@@ -3249,12 +3304,12 @@ function intlBracket(hi){
       return '<div class="rpm'+(mine?' me':'')+'"><div class="rpt">'+badge(A,true)+' <span>'+esc(A.tag)+'</span><b class="num">'+m.sa+' - '+m.sb+'</b><span>'+esc(B.tag)+'</span> '+badge(B,true)+'</div>'+(btns?'<div class="chips" style="margin:6px 0 0">'+btns+'</div>':'')+'</div>';
     }).join('');
   }).join('');
-  return '<section class="panel" style="margin-top:14px"><h3>Bracket '+INTL_INFO[h.k].name+' · Season '+h.n+'</h3><div class="pb">'+rows+'</div></section>';
+  return '<section class="panel" style="margin-top:14px"><h3>Bracket '+INTL_INFO[h.k].name+' · '+sLbl(h.n)+'</h3><div class="pb">'+rows+'</div></section>';
 }
 function intlTabHTML(){
   ensureIntl();var hs=S.intl.hist;
-  if(!hs.length)return '<div class="vhead"><h2>Turnamen internasional</h2><p>MST setelah season ganjil, MWC setelah season genap</p></div><p class="note">Belum ada turnamen. MST digelar setelah Season 1 selesai.</p>';
-  var sum=hs.slice().reverse().map(function(h){return '<tr><td>'+INTL_INFO[h.k].name+' S'+h.n+'</td><td>'+esc(tm(h.champ).tag)+'</td><td>'+esc(tm(h.runner).tag)+'</td><td>'+(h.mine||'-')+'</td></tr>';}).join('');
+  if(!hs.length)return '<div class="vhead"><h2>Turnamen internasional</h2><p>MST setelah season ganjil, MWC setelah season genap</p></div><p class="note">Belum ada turnamen. MST digelar setelah musim ganjil (S1) selesai.</p>';
+  var sum=hs.slice().reverse().map(function(h){return '<tr><td>'+INTL_INFO[h.k].name+' '+sLbl(h.n)+'</td><td>'+esc(tm(h.champ).tag)+'</td><td>'+esc(tm(h.runner).tag)+'</td><td>'+(h.mine||'-')+'</td></tr>';}).join('');
   return '<div class="vhead"><h2>Turnamen internasional</h2><p>MST setelah season ganjil, MWC setelah season genap</p></div><div class="tw"><table><thead><tr><th>Turnamen</th><th>Juara</th><th>Runner-up</th><th>Timmu</th></tr></thead><tbody>'+sum+'</tbody></table></div>'+intlBracket(hs.length-1);
 }
 
@@ -3316,8 +3371,8 @@ function seasonEndHTML(){
   if(L.stage==='po'){var alive=PO_STEPS[po.step].some(function(k){var m=po.ms[k];return m&&(m.a===me||m.b===me);});
     return poHTML()+'<section class="panel" style="margin-top:14px"><h3>'+PO_NAMES[po.step]+'</h3><div class="pb"><p>'+(alive?'Timmu bermain di babak ini.':'Timmu tidak bermain di babak ini.')+' Playoff disimulasikan otomatis, strategi coach tetap berlaku.</p><div class="btnrow">'+btn('playpo','Mainkan babak')+'<button class="btn" data-act="simpo">Simulasi sampai selesai</button></div></div></section>';}
   var h=S.hist[S.hist.length-1];
-  return poHTML()+intlHTML()+'<section class="panel" style="margin-top:14px"><h3>Akhir Season '+(h.n||h.y)+'</h3><div class="pb"><dl class="kv"><dt>Juara</dt><dd>'+esc(tm(h.champ).name)+'</dd><dt>Hasil timmu</dt><dd>'+h.res+' (peringkat reguler '+h.rank+', rekor '+h.rec+')</dd><dt>Target</dt><dd>'+esc(h.exp)+': '+(h.pass?'tercapai':'gagal')+'</dd><dt>Hadiah</dt><dd>'+rp(h.prize)+'</dd><dt>Kepercayaan board</dt><dd>'+S.conf+'/100</dd></dl>'+
-    (S.conf<=0?'<p class="err"><b>Board memecatmu. Karier berakhir.</b></p><button class="btn pri" data-act="totitle">Kembali ke menu</button>':'<p class="note">Perpanjang kontrak yang hampir habis (sisa 1 tahun) di menu Transfer sebelum lanjut.</p>'+(S.intl&&S.intl.done[S.season]?btn('nextseason','Mulai Season '+(S.season+1)):'<p class="err">Selesaikan turnamen '+INTL_INFO[intlKind()].name+' dulu untuk lanjut ke season berikutnya.</p>'))+'</div></section>';
+  return poHTML()+intlHTML()+'<section class="panel" style="margin-top:14px"><h3>Akhir '+(h.n?sLbl(h.n):'Season '+h.y)+'</h3><div class="pb"><dl class="kv"><dt>Juara</dt><dd>'+esc(tm(h.champ).name)+'</dd><dt>Hasil timmu</dt><dd>'+h.res+' (peringkat reguler '+h.rank+', rekor '+h.rec+')</dd><dt>Target</dt><dd>'+esc(h.exp)+': '+(h.pass?'tercapai':'gagal')+'</dd><dt>Hadiah</dt><dd>'+rp(h.prize)+'</dd><dt>Kepercayaan board</dt><dd>'+S.conf+'/100</dd></dl>'+
+    (S.conf<=0?'<p class="err"><b>Board memecatmu. Karier berakhir.</b></p><button class="btn pri" data-act="totitle">Kembali ke menu</button>':'<p class="note">Perpanjang kontrak yang hampir habis (sisa 1 tahun) di menu Transfer sebelum lanjut.</p>'+(S.intl&&S.intl.done[S.season]?btn('nextseason','Mulai '+sLbl(S.season+1)):'<p class="err">Selesaikan turnamen '+INTL_INFO[intlKind()].name+' dulu untuk lanjut ke season berikutnya.</p>'))+'</div></section>';
 }
 function clubView(){
   var t=myTeam(),L=S.lg,pay=payOf(t),f=S.tp,sc=S.sc;
@@ -3377,7 +3432,7 @@ function act(el,e){
     case 'continue':if(loadSave()){ui.screen='game';ui.view='home';ui.live=null;render();}else{ui.screen='title';render();}break;
     case 'importscreen':
       ui.screen='importonly';
-      $app.innerHTML='<div class="vhead"><h2>Impor save</h2></div><section class="panel"><div class="pb"><input id="impf" type="file" accept=".json,application/json" aria-label="File save JSON"><p class="note">atau tempel teks JSON:</p><textarea id="imp" placeholder="Tempel teks save di sini" aria-label="Impor save"></textarea><div class="btnrow" style="margin-top:8px"><button class="btn pri" data-act="doimport">Muat save</button><button class="btn" data-act="back">Kembali</button></div><div id="impmsg"></div></div></section>';
+      $app.innerHTML='<div class="vhead"><h2>Impor save</h2></div><section class="panel"><div class="pb"><input id="impf" type="file" accept=".json,application/json" aria-label="File save JSON"><p class="note">Pilih file save .json untuk memuatnya.</p><div class="btnrow" style="margin-top:8px"><button class="btn" data-act="back">Kembali</button></div><div id="impmsg"></div></div></section>';
       break;
     case 'back':ui.screen='title';render();break;
     case 'pick':readFields();ui.pick=id;ui.sErr='';selectScreen();break;
